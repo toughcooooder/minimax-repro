@@ -1,0 +1,34 @@
+total 0
+-rw-r--r-- 1 root root 0 Dec 10 07:57 vbios_gpu1.rom
+0 ~/rea-pm/firmware/vbios_gpu1.rom
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ~/rea-pm/firmware/vbios_gpu1.rom
+name, pci.bus_id, uuid, pci.device_id, pci.sub_device_id, vbios_version, driver_version
+NVIDIA A800 80GB PCIe, 00000000:37:00.0, GPU-REDACTED-01, 0x20F510DE, 0x179910DE, 92.00.A4.00.0D, 550.144.03
+    Serial Number                         : REDACTED
+    Board Part Number                     : 900-21001-0030-100
+    GSP Firmware Version                  : 550.144.03
+        Current Power Limit               : 300.00 W
+        Requested Power Limit             : 300.00 W
+        Default Power Limit               : 300.00 W
+        Min Power Limit                   : 150.00 W
+        Max Power Limit                   : 300.00 W
+        Current Power Limit               : N/A
+        Requested Power Limit             : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A
+        Graphics                          : 1410 MHz
+        Graphics                          : 1410 MHz
+        Graphics                          : 1410 MHz
+        Graphics                          : 1410 MHz
+        Graphics                          : 1410 MHz
+    Voltage
+        Graphics                          : 875.000 mV
+drwxrwxr-x 2 researcher researcher 4096 Dec 10 08:03 ~/rea-pm/data
+drwxr-xr-x 2 root      root      4096 Dec 10 07:57 ~/rea-pm/firmware
+-rw-rw-r-- 1 researcher researcher 2085 Dec 10 08:00 ~/rea-pm/hr_sample.py
+-rw-rw-r-- 1 researcher researcher 1605 Dec 10 07:27 ~/rea-pm/load.py
+-rw-rw-r-- 1 researcher researcher  879 Dec 10 07:30 ~/rea-pm/load_ctx.py
+-rw-rw-r-- 1 researcher researcher 1269 Dec 10 07:29 ~/rea-pm/load_sweep.py
+-rw-rw-r-- 1 researcher researcher  569 Dec 10 07:53 ~/rea-pm/power_load.sh
+drwxrwxr-x 3 researcher researcher 4096 Dec 10 08:27 ~/rea-pm/tools

@@ -1,0 +1,82 @@
+-----------------------------------------------------
+|   This is an external build of NvDebugDump        |
+|                 Version 01.01                     |
+-----------------------------------------------------
+Usage: nvidia-debugdump [options]
+
+Options include:
+
+    [-l | --list]: 
+	List all NVIDIA GPU devices in this computer
+
+    [-d | --device]: 
+	Device ID
+	Devices are numbered starting at zero (0). Therefore,
+	if you only have one GPU, you may either specify zero
+	(0) for Device ID, or simply omit this option.
+
+    [-f | --file]: 
+	Input or output file name, such as: out.zip. If you
+	omit this parameter, then a default file name of
+	"dump.zip" will be used, in cases in which a file
+	name is required (such as for dumping or decoding).
+
+    [-v | --verbose]: 
+	Print extra information while running the program
+
+    [-z | --debug]: 
+	Print LOTS of extra information.
+	This is "debug levels of verbosity", and is intended
+	mainly for programmers.
+
+    [-h | --help]: 
+	Print a detailed usage description and exit.
+	This occurs regardless of the presence of any other
+	options.
+
+    [-V | --version]: 
+	Print version information. May be combined with other
+	options.
+
+    [-D | --dumpall]: 
+	Dump all components. Connect to the RM, and retrieve
+	a complete diagnostic dump for the specified device.
+	Note that this is done for ALL DEVICES in your system,
+	unless you limit it to one device with the "--device"
+	option.
+	
+
+    [-N | --nvlogonly]: 
+	Dumps nvlog . Connects to the RM, and retrieves
+Found 2 NVIDIA devices
+	Device ID:              0
+	Device name:            NVIDIA A800 80GB PCIe
+	GPU internal ID:        REDACTED
+
+	Device ID:              1
+	Device name:            NVIDIA A800 80GB PCIe
+	GPU internal ID:        REDACTED
+
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Sun Dec 13 05:05:53 2026
+Driver Version                            : 550.144.03
+CUDA Version                              : 12.4
+
+Attached GPUs                             : 2
+GPU 00000000:37:00.0
+    Processes                             : None
+
+~/rea-pm/tools/nvflash/x64/nvflash
+~/rea-pm/tools/nvflash/ppc64/nvflash
+~/rea-pm/tools/nvflash/aarch64/nvflash
+~/rea-pm/tools/nvflash/x86/nvflash
+~/rea-pm/firmware/vbios_gpu1.rom
+lrwxrwxrwx 1 root root      17 Jan 21  2025 /usr/lib/x86_64-linux-gnu/libnvidia-ml.so -> libnvidia-ml.so.1
+lrwxrwxrwx 1 root root      26 Jan 21  2025 /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1 -> libnvidia-ml.so.550.144.03
+-rw-r--r-- 1 root root 2082456 Jan 21  2025 /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.550.144.03
+/usr/local/cuda-12.4/bin/nvcc
+/usr/local/cuda-12/bin/nvcc
+/usr/local/cuda/bin/nvcc
+~/dvfs-work

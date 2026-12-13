@@ -1,0 +1,15 @@
+Welcome to VyOS
+-rw-r--r-- 1 root root 444K Dec 13 05:06 /tmp/a800-gpu1-debug.zip
+/tmp/a800-gpu1-debug.zip: Zip archive data, at least v2.0 to extract, compression method=deflate
+Archive:  /tmp/a800-gpu1-debug.zip
+Created by NvDebugDump
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      544  1980-00-00 00:00   system_info.pb
+    10800  1980-00-00 00:00   error_data.pb
+   819200  1980-00-00 00:00   nvlog.log
+       16  1980-00-00 00:00   debug_buffers_01.pb
+      496  1980-00-00 00:00   rm_01.pb
+   819200  1980-00-00 00:00   nvlog.gpu001.log
+---------                     -------
+  1650256                     6 files

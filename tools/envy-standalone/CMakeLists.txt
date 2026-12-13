@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.15)
+project(EnvyOffline C)
+set(CMAKE_C_STANDARD 11)
+set(ENVY ${CMAKE_CURRENT_SOURCE_DIR}/../envytools)
+include_directories(${ENVY}/include)
+add_compile_options(-Wno-missing-braces -Wno-unused-value)
+# Disassembly only. The assembler requires bison/flex and is not used here.
+file(GLOB UTIL CONFIGURE_DEPENDS ${ENVY}/util/*.c)
+file(GLOB DIS CONFIGURE_DEPENDS ${ENVY}/envydis/*.c)
+list(FILTER DIS EXCLUDE REGEX "/envyas\\.c$")
+add_executable(envydis ${DIS} ${UTIL} ${ENVY}/easm/easm.c ${ENVY}/easm/easm_print.c ${ENVY}/easm/easm_xfrm.c)

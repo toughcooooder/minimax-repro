@@ -1,0 +1,14 @@
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Sun Dec 13 05:18:14 2026
+Driver Version                            : 550.144.03
+CUDA Version                              : 12.4
+
+Attached GPUs                             : 2
+GPU 00000000:37:00.0
+    Processes                             : None
+
+e088d910e9c5efcc9d24a5a7fbe62cc37e440dfd696ff8541297a3d302f6edea  /usr/lib/firmware/nvidia/550.144.03/gsp_tu10x.bin
+uuid, power.limit [W], clocks.applications.graphics [MHz], temperature.gpu, utilization.gpu [%]
+GPU-REDACTED-01, 300.00 W, 1410 MHz, 52, 0 %

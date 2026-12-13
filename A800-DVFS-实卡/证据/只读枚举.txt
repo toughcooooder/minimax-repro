@@ -1,0 +1,26 @@
+NVIDIA Firmware Update Utility (Version 5.867.0)
+Copyright (C) 1993-2024, NVIDIA Corporation. All rights reserved.
+
+NVIDIA display adapters present in system:
+
+ERROR: You need to be a superuser to run this program
+status=2
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Sun Dec 13 05:08:17 2026
+Driver Version                            : 550.144.03
+CUDA Version                              : 12.4
+
+Attached GPUs                             : 2
+GPU 00000000:37:00.0
+    Processes                             : None
+
+Runtime D3 status:          Disabled by default
+Video Memory:               Active
+
+GPU Hardware Support:
+ Video Memory Self Refresh: Not Supported
+ Video Memory Off:          Not Supported
+/usr/bin/dcgmi
+/usr/local/cuda/lib64/libcudart.so

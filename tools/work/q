@@ -1,0 +1,2 @@
+#!/bin/sh
+awk -v lo=$(printf %08x 0x$1) -v hi=$(printf %08x 0x$2) 'length($0)>12 && ("x"$1)>=("x"lo) && ("x"$1)<("x"hi){print substr($1,4,5),substr($0,32)}' work/f |sed -E 's/\$r//g; s/0x//g; s/ b32 / /g'

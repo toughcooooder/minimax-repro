@@ -1,0 +1,30 @@
+{
+  "A800-调频反汇编/原件/gsp_ga10x.bin": {
+    "2": 10,
+    "1": 27
+  },
+  "A800-调频反汇编/原件/gsp_tu10x.bin": {
+    "2": 10,
+    "1": 27
+  },
+  "A800-调频反汇编/原件/nvidia-550.144.03.ko": {
+    "3": 1
+  },
+  "Kareus-A800-wheels-cp310/cmake-3.31.6-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl!cmake/data/bin/cpack": {
+    "1": 1
+  },
+  "Kareus-A800-wheels-cp310/cmake-3.31.6-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl!cmake/data/bin/ctest": {
+    "1": 1
+  },
+  "Kareus-A800-wheels-cp310/cmake-3.31.6-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl!cmake/data/bin/cmake": {
+    "1": 1
+  },
+  "firmware/gsp_ga10x.bin": {
+    "2": 10,
+    "1": 27
+  },
+  "firmware/rm_seg0.bin": {
+    "2": 10,
+    "1": 27
+  }
+}

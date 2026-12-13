@@ -13,3 +13,13 @@ models/
 *.pem
 *.key
 *.log
+!A800-DVFS-实卡/*.log
+/tools/build/
+/tools/rea/node_modules/
+/tools/work/*.elf
+/tools/work/*.img
+/tools/work/*.desc
+/tools/work/f
+/tools/work/rxref
+*.local.json
+*.rom

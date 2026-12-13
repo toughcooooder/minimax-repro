@@ -1,0 +1,42 @@
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Sun Dec 13 05:23:59 2026
+Driver Version                            : 550.144.03
+CUDA Version                              : 12.4
+
+Attached GPUs                             : 2
+GPU 00000000:37:00.0
+    Processes                             : None
+
+uuid, power.limit [W], clocks.applications.graphics [MHz], temperature.gpu, utilization.gpu [%]
+GPU-REDACTED-01, 300.00 W, 1410 MHz, 56, 0 %
+files.d
+nvidia-application-profiles-580.95.05-key-documentation
+nvidia-application-profiles-580.95.05-rc
+nvoptix.bin
+b1722ccd9e963d0f80d35f81bb410a6dd183a7ccb890fb346998b900eb570950  sweep/nvml.csv
+57fa03201a92871c44fe806b7e12d6956e7753a5e5bbfb8da5c70746355d5977  sweep/phase.csv
+0130567792d6d5f5e78fd77d7bfabd0989dbbff238079cb611e11a41ea009951  sweep/samples.csv
+ae20b48351a62c524b7b3afcbb4ed0308c339dc3e28b78aa42663dc3770c3afe  sweep/vf.csv
+7b4ca45b543c484fb656df2041733b1c795fe1d0717f989ae1a60b59ffb15321  mid/nvml.csv
+c83ad52c9878b3eebfc0f07c79b84b31f7c84d60a6d4b7cafa8b562369361120  mid/phase.csv
+e55cff0d598bb2b1a20cbc81b4de665a0064ffe3cb0f41421ebdd274ee93484c  mid/samples.csv
+f6f3f27c3fc07ae2e985522ac370085a5a4e3f172aba3a86db370f25b79d920f  mid/vf.csv
+e244c0ea301feeee757c8f8d4e8c1f05ce9dd84c73e54fd8883ac877b7a43d93  history/nvml.csv
+e53d40a093a61e067ad030fa27b3948c40533f365b48e19e7bf0407859fd3218  history/phase.csv
+ed31ae10cc04dbe7abfe80fc5129759cc0eac69cb414015e7c40658128fbfc04  history/samples.csv
+11e56ecaff419e825ce0bc594976097ddf7816778203a916b7d40cefe381f9ab  history/vf.csv
+56816ff2f972c691c6aa8f94a32aac6bf3673c260c9ea976582897b9a25bf251  probe/cycles.csv
+0701d956d9a3c36660c1d613d68eb08139001a253b3200ca0f5f6ca91e4bfa8d  probe/nvml.csv
+facd2a8bb21a1742a88aa5de1b4498a3091bb126ae14bcb3d450bb4a23abcd4d  probe/phase.csv
+52851973e962bd353f48dc75d559036aea0939956ea202b2fa9468d5afae5893  probe/samples.csv
+eff7d1aaa4310b0d64ce63b6df03d56974750605b63c7f12b588df2c88604308  probe/vf.csv
+4493bda32f902da36848ef133d1dbf1a6065da76c4b7a3e63d17eb847a7234d0  lite/cycles.csv
+ba3ec2d2f64e3194b61a50b043ab69217c1d3e96edb1446421b5ae38552b9b50  lite/nvml.csv
+e154f1c8763a0b4f8403ef30447065040c988789fdf28c155dc1a3f770aee411  lite/phase.csv
+d0411c8041d94bcd3ad8286606f896724228397be1b60564c289cce19e3cea96  lite/samples.csv
+0ce7d9295d51e565430c70006a553a1b2ac51425f94c140bc2f465281f4d08ee  crosscheck/nvml.csv
+0968a1a746fc0b2caddc6338b6a400ce5be92cab1b69c80a42cce47b8db14b05  crosscheck/phase.csv
+808b568fd5913e97d8d473d6f6a1d13f3e25beacba4617b9e3d384c537dbde70  crosscheck/samples.csv
+33b94163b95ed4a5f0fc2ad63d785a556e1da4b214ed038d2b5fd0c2ca3480d0  crosscheck/vf.csv

@@ -1,0 +1,5 @@
+*.csv -text
+*.txt -text
+*.asm -text
+*.plan -text
+*.json -text

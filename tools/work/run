@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${PY:-python3}" work/rv.py "$@"

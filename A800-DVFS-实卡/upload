@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+: "${A800_HOST:?set A800_HOST}" "${A800_DIR:?set A800_DIR}"
+case "$A800_DIR" in *[!a-zA-Z0-9_./-]*) echo 'Invalid remote path' >&2; exit 2;; esac
+exec scp -- "$@" "$A800_HOST:$A800_DIR/"

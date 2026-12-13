@@ -1,0 +1,21 @@
+bd881243d0166222df61b7e960d3eadad04ffa22a65de492d20fa8c8d87d5666  layouts/nvml.csv
+e5994f3ee23dbfea91bc1dad3f56fee01dbfca9fc8f88c46af7bc2442e319e9b  layouts/phase.csv
+901a7f74e476eeb95a61ba59c561eaa62cb5ba6bcee7466b3f62e06557295b75  layouts/samples.csv
+2975ac2730bb056ec6c99329d74e46e106aaec1deac49a60414bf03004c6a790  layouts/vf.csv
+000e978e841e4530daae1f0517293da4a61efb0d5f11de34bc62db61197e8687  perm/nvml.csv
+34f7438323e3b6ee3efcca7131600bb7570baece75dd73b8d7ae42801d133ed1  perm/phase.csv
+611484f6f9ab7f9c0f09d8303475d320b037d0f0bc0928d9ef5dc30c6f922ad6  perm/samples.csv
+242abaad81521f66fab48a44d9609a06e558e6489ed17c2adefe091491de88cc  perm/vf.csv
+uuid, power.limit [W], clocks.applications.graphics [MHz], temperature.gpu, utilization.gpu [%]
+GPU-REDACTED-01, 300.00 W, 1410 MHz, 51, 0 %
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Sun Dec 13 05:31:43 2026
+Driver Version                            : 550.144.03
+CUDA Version                              : 12.4
+
+Attached GPUs                             : 2
+GPU 00000000:37:00.0
+    Processes                             : None
+

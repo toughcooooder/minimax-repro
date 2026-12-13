@@ -1,0 +1,6 @@
+# Python 3.12.16. The first two packages are sufficient for the analysis of recorded runs.
+numpy==2.5.5
+matplotlib==3.11.2
+# Only needed for rebuilding assembly listings from the original GSP.
+capstone==5.0.9
+cmake==3.31.10
