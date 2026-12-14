@@ -1,0 +1,7 @@
+command,name,bytes,symbol,offset
+0x2080a616,power model info,0x490,_nv049197rm,0x7bb750
+0x2080a0b1,variables info,0xc760,_nv049169rm,0x73fe20
+0x2080853a,thermal info,0x410,_nv049244rm,0x8a47a0
+0x2080853b,thermal status,0x18c,_nv049245rm,0x8a47e0
+0x20809021,VF info,0x8208,_nv048354rm,0x1792f0
+0x20809022,VF status,0x84208,_nv048355rm,0x1793c0

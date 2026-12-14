@@ -1,0 +1,13 @@
+offset,size,bytes,field,value
+0x45a25,11,30 2c 42 14 14 00 14 00 0e 0f 02,Power header,"v3.0, period raw 20/20, TGP index 2"
+0x45a5f,5,00 08 00 10 01,policy 0 gains and K window,"0.5,1,1"
+0x45a73,1,c0,policy 0 flags,0xc0
+0x45ad7,12,a0 86 01 00 80 1a 06 00 80 1a 06 00,TGP raw limits,"100000,400000,400000"
+0x45ae3,2,01 00,FB/core relation slots,1 / 0
+0x45af7,8,02 2b 07 00 0c 80 10 01,"enable,N,H,min,max,multiplier","1,43,7,0.75,1.03125,1"
+0x45e3d,5,00 08 00 10 01,policy 15 gains and K window,"0.5,1,1"
+0x45e51,1,c1,policy 15 flags,0xc1
+0x45f79,4,01 00 00 10,"relation 0: type,policy,raw","1,0,4096"
+0x6b0d,24,02 00 80 00 b8 4c 0a ff e0 93 04 00 20 d6 13 00 e0 93 04 01 40 42 0f 00,voltage device 0,"type 2, operation 0"
+0x45f87,4,01 01 00 10,"relation 1: type,policy,raw","1,1,4096"
+0x6b25,24,02 00 80 00 b8 4c 0a ff e0 93 04 03 20 d6 13 00 e0 93 04 01 40 42 0f 00,voltage device 1,"type 2, operation 3"

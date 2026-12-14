@@ -1,0 +1,30 @@
+inputs/gsp_tu10x.bin: OK
+Output /data/wly/minimax-a800-repro/runs/20261213-155351-09fFlm
+OK: 14 board inputs, 41 recording CSVs, prelaunch checksums
+offline layout checks passed
+434 unique verified addresses
+new 16 phases, T max 63.0 MAE 4.756251194013487 worst 23.133302909515578 median 2.419711500663084 within 15 15 T pre 35.0 62.0
+new 16 phases, T max 63.0 MAE 4.756251194013458 worst 23.133302909516033 median 2.419711500663311 within 15 15 T pre 35.0 62.0
+41 matching files; total GEMMs 137712 total s 739.135
+crosscheck_forecast.csv max abs diff 6.821210263296962e-13
+heldout.csv max abs diff 9.094947017729282e-13
+layout_coeffs.csv max abs diff 1.3642420526593924e-12
+mid_forecast.csv max abs diff 9.094947017729282e-13
+novel_model.csv max abs diff 1.3642420526593924e-12
+perm_model.csv max abs diff 1.3642420526593924e-12
+prelaunch_validation.csv max abs diff 4.547473508864641e-13
+prospective_results.csv max abs diff 4.547473508864641e-13
+same_training_baseline.csv max abs diff 1.3642420526593924e-12
+28 CSV tables verified
+diagonal vs contiguous MHz -94.88977834685193 throughput % -6.7364253990751415
+MAE MHz 4.756251194013458 15 MHz coverage 15 /16
+Steady SM estimate 1238.9 MHz
+Steady SM estimate 1146.9 MHz
+434 unique verified addresses
+A800-DVFS-静态重建/板级追溯/GSP.asm: OK
+A800-DVFS-静态重建/板级追溯/PMU.asm: OK
+A800-DVFS-静态重建/板级追溯/字节核验.txt: OK
+A800-DVFS-静态重建/证据/DMEM.asm: OK
+A800-DVFS-静态重建/证据/Falcon.asm: OK
+A800-DVFS-静态重建/证据/GSP-RV64.asm: OK
+Verified /data/wly/minimax-a800-repro/runs/20261213-155351-09fFlm

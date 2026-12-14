@@ -1,0 +1,647 @@
+
+ sdiv
+00001f5e: b2 a9              C  mov b32 $r9 $r10                    | 00001f5e: b2 a9              C  mov b32 $r9 $r10
+00001f60: b2 af                 mov b32 $r15 $r10                   | 00001f60: b2 af                 mov b32 $r15 $r10
+00001f62: b0 a6 00              cmp b32 $r10 0x0                    | 00001f62: b0 a6 00              cmp b32 $r10 0x0
+00001f65: f4 1e 2b              bra l 0x1f90                        | 00001f65: f4 1e 2b              bra l 0x1f90
+00001f68: b2 ba                 mov b32 $r10 $r11                   | 00001f68: b2 ba                 mov b32 $r10 $r11
+00001f6a: b0 b6 00              cmp b32 $r11 0x0                    | 00001f6a: b0 b6 00              cmp b32 $r11 0x0
+00001f6d: f4 1e 13              bra l 0x1f80                        | 00001f6d: f4 1e 13              bra l 0x1f80
+00001f70: ff fa ac            B div $r10 $r15 $r10                  | 00001f70: ff fa ac            B div $r10 $r15 $r10
+00001f73: ff b9 96              xor $r9 $r11 $r9                    | 00001f73: ff b9 96              xor $r9 $r11 $r9
+00001f76: f4 1e 05              bra l 0x1f7b                        | 00001f76: f4 1e 05              bra l 0x1f7b
+00001f79: f8 00               B ret                                 | 00001f79: f8 00               B ret
+00001f7b: b9 aa 01            B neg b32 $r10 $r10                   | 00001f7b: b9 aa 01            B neg b32 $r10 $r10
+00001f7e: f8 00                 ret                                 | 00001f7e: f8 00                 ret
+00001f80: b9 ba 01            B neg b32 $r10 $r11                   | 00001f80: b9 ba 01            B neg b32 $r10 $r11
+00001f83: ff fa ac              div $r10 $r15 $r10                  | 00001f83: ff fa ac              div $r10 $r15 $r10
+00001f86: ff b9 96              xor $r9 $r11 $r9                    | 00001f86: ff b9 96              xor $r9 $r11 $r9
+00001f89: f4 1f f0              bra ge 0x1f79                       | 00001f89: f4 1f f0              bra ge 0x1f79
+00001f8c: 3e 7b 1f 00           lbra 0x1f7b                         | 00001f8c: 3e 7b 1f 00           lbra 0x1f7b
+00001f90: b9 af 01            B neg b32 $r15 $r10                   | 00001f90: b9 af 01            B neg b32 $r15 $r10
+00001f93: b2 ba                 mov b32 $r10 $r11                   | 00001f93: b2 ba                 mov b32 $r10 $r11
+00001f95: b0 b6 00              cmp b32 $r11 0x0                    | 00001f95: b0 b6 00              cmp b32 $r11 0x0
+00001f98: f4 1f d8              bra ge 0x1f70                       | 00001f98: f4 1f d8              bra ge 0x1f70
+00001f9b: 3e 80 1f 00           lbra 0x1f80                         | 00001f9b: 3e 80 1f 00           lbra 0x1f80
+
+ mul32
+00001fda: ff ab e0           C  mulu $r14 $r10 $r11                 | 00001fda: ff ab e0           C  mulu $r14 $r10 $r11
+00001fdd: 95 a9 10              shr b32 $r9 $r10 0x10               | 00001fdd: 95 a9 10              shr b32 $r9 $r10 0x10
+00001fe0: 95 bf 10              shr b32 $r15 $r11 0x10              | 00001fe0: 95 bf 10              shr b32 $r15 $r11 0x10
+00001fe3: fd b9 01              muls $r11 $r9                       | 00001fe3: fd b9 01              muls $r11 $r9
+00001fe6: fd af 01              muls $r10 $r15                      | 00001fe6: fd af 01              muls $r10 $r15
+00001fe9: bb ab 00              add b32 $r10 $r11                   | 00001fe9: bb ab 00              add b32 $r10 $r11
+00001fec: b6 a4 10              shl b32 $r10 0x10                   | 00001fec: b6 a4 10              shl b32 $r10 0x10
+00001fef: bb ae 00              add b32 $r10 $r14                   | 00001fef: bb ae 00              add b32 $r10 $r14
+00001ff2: f8 00                 ret                                 | 00001ff2: f8 00                 ret
+
+ history_init
+00014f19: f9 12              C  mpush $r1                           | 00014f21: f9 12              C  mpush $r1
+00014f1b: b2 b1                 mov b32 $r1 $r11                    | 00014f23: b2 b1                 mov b32 $r1 $r11
+00014f1d: 18 bb 14              ld b8 $r11 D[$r11+0x14]             | 00014f25: 18 bb 14              ld b8 $r11 D[$r11+0x14]
+00014f20: b2 a0                 mov b32 $r0 $r10                    | 00014f28: b2 a0                 mov b32 $r0 $r10
+00014f22: 32 ca                 mov b8 $r10 $r12                    | 00014f2a: 32 ca                 mov b8 $r10 $r12
+00014f24: 33 b4 00 0a           bra b8 $r11 0x0 ne 0x14f2e          | 00014f2c: 33 b4 00 0a           bra b8 $r11 0x0 ne 0x14f36
+00014f28: 3d 94                 clear b8 $r9                        | 00014f30: 3d 94                 clear b8 $r9
+00014f2a: 3e 70 4f 01           lbra 0x14f70                        | 00014f32: 3e 78 4f 01           lbra 0x14f78
+00014f2e: 98 09 0e            B ld b32 $r9 D[$r0+0x38]              | 00014f36: 98 09 0e            B ld b32 $r9 D[$r0+0x38]
+00014f31: b3 94 00 21           bra b32 $r9 0x0 ne 0x14f52          | 00014f39: b3 94 00 21           bra b32 $r9 0x0 ne 0x14f5a
+00014f35: f0 b4 ff              and $r11 0xff                       | 00014f3d: f0 b4 ff              and $r11 0xff
+00014f38: b6 b4 02              shl b32 $r11 0x2                    | 00014f40: b6 b4 02              shl b32 $r11 0x2
+00014f3b: 7e f8 34 00           lcall 0x34f8                        | 00014f43: 7e f8 34 00           lcall 0x34f8
+00014f3f: b5 0a 0e              st b32 D[$r0+0x38] $r10             | 00014f47: b5 0a 0e              st b32 D[$r0+0x38] $r10
+00014f42: 09 05                 mov $r9 0x5                         | 00014f4a: 09 05                 mov $r9 0x5
+00014f44: b3 a0 00 2c           bra b32 $r10 0x0 e 0x14f70          | 00014f4c: b3 a0 00 2c           bra b32 $r10 0x0 e 0x14f78
+00014f48: 18 19 14              ld b8 $r9 D[$r1+0x14]               | 00014f50: 18 19 14              ld b8 $r9 D[$r1+0x14]
+00014f4b: 35 09 28              st b8 D[$r0+0x28] $r9               | 00014f53: 35 09 28              st b8 D[$r0+0x28] $r9
+00014f4e: 3e 5c 4f 01           lbra 0x14f5c                        | 00014f56: 3e 64 4f 01           lbra 0x14f64
+00014f52: 18 09 28            B ld b8 $r9 D[$r0+0x28]               | 00014f5a: 18 09 28            B ld b8 $r9 D[$r0+0x28]
+00014f55: 26 9b                 cmp b8 $r9 $r11                     | 00014f5d: 26 9b                 cmp b8 $r9 $r11
+00014f57: f4 0b 05              bra e 0x14f5c                       | 00014f5f: f4 0b 05              bra e 0x14f64
+00014f5a: f8 02                 exit                                | 00014f62: f8 02                 exit
+00014f5c: 18 1f 15            B ld b8 $r15 D[$r1+0x15]              | 00014f64: 18 1f 15            B ld b8 $r15 D[$r1+0x15]
+00014f5f: 3d 94                 clear b8 $r9                        | 00014f67: 3d 94                 clear b8 $r9
+00014f61: 35 0f 29              st b8 D[$r0+0x29] $r15              | 00014f69: 35 0f 29              st b8 D[$r0+0x29] $r15
+00014f64: 58 1f 0b              ld b16 $r15 D[$r1+0x16]             | 00014f6c: 58 1f 0b              ld b16 $r15 D[$r1+0x16]
+00014f67: 75 0f 15              st b16 D[$r0+0x2a] $r15             | 00014f6f: 75 0f 15              st b16 D[$r0+0x2a] $r15
+00014f6a: 58 11 0c              ld b16 $r1 D[$r1+0x18]              | 00014f72: 58 11 0c              ld b16 $r1 D[$r1+0x18]
+00014f6d: 75 01 16              st b16 D[$r0+0x2c] $r1              | 00014f75: 75 01 16              st b16 D[$r0+0x2c] $r1
+00014f70: 32 9a               B mov b8 $r10 $r9                     | 00014f78: 32 9a               B mov b8 $r10 $r9
+00014f72: fb 11                 mpopret $r1                         | 00014f7a: fb 11                 mpopret $r1
+
+ period
+00015210: 58 09 11              ld b16 $r9 D[$r0+0x22]              | 00015218: 58 09 11              ld b16 $r9 D[$r0+0x22]
+00015213: 75 19 2c              st b16 D[$r1+0x58] $r9              | 0001521b: 75 19 2c              st b16 D[$r1+0x58] $r9
+00015216: 58 09 12              ld b16 $r9 D[$r0+0x24]              | 0001521e: 58 09 12              ld b16 $r9 D[$r0+0x24]
+00015219: 75 19 2d              st b16 D[$r1+0x5a] $r9              | 00015221: 75 19 2d              st b16 D[$r1+0x5a] $r9
+0001521c: 18 09 10              ld b8 $r9 D[$r0+0x10]               | 00015224: 18 09 10              ld b8 $r9 D[$r0+0x10]
+0001521f: 35 19 5d              st b8 D[$r1+0x5d] $r9               | 00015227: 35 19 5d              st b8 D[$r1+0x5d] $r9
+00015222: 18 09 0f              ld b8 $r9 D[$r0+0xf]                | 0001522a: 18 09 0f              ld b8 $r9 D[$r0+0xf]
+00015225: 35 19 5c              st b8 D[$r1+0x5c] $r9               | 0001522d: 35 19 5c              st b8 D[$r1+0x5c] $r9
+00015228: 98 00 15              ld b32 $r0 D[$r0+0x54]              | 00015230: 98 00 15              ld b32 $r0 D[$r0+0x54]
+0001522b: 18 19 5d              ld b8 $r9 D[$r1+0x5d]               | 00015233: 18 19 5d              ld b8 $r9 D[$r1+0x5d]
+0001522e: b5 10 19              st b32 D[$r1+0x64] $r0              | 00015236: b5 10 19              st b32 D[$r1+0x64] $r0
+00015231: 33 94 00 09           bra b8 $r9 0x0 ne 0x1523a           | 00015239: 33 94 00 09           bra b8 $r9 0x0 ne 0x15242
+00015235: 09 01                 mov $r9 0x1                         | 0001523d: 09 01                 mov $r9 0x1
+00015237: 35 19 5d              st b8 D[$r1+0x5d] $r9               | 0001523f: 35 19 5d              st b8 D[$r1+0x5d] $r9
+
+ ticks
+0001538a: 58 3a 2c              ld b16 $r10 D[$r3+0x58]             | 00015392: 58 3a 2c              ld b16 $r10 D[$r3+0x58]
+0001538d: f1 a0 e8 03           mulu $r10 0x3e8                     | 00015395: f1 a0 e8 03           mulu $r10 0x3e8
+00015391: 90 aa 1d              add b32 $r10 $r10 0x1d              | 00015399: 90 aa 1d              add b32 $r10 $r10 0x1d
+00015394: cc aa 1e              div $r10 $r10 0x1e                  | 0001539c: cc aa 1e              div $r10 $r10 0x1e
+00015397: a0 0a                 st b32 D[$r0] $r10                  | 0001539f: a0 0a                 st b32 D[$r0] $r10
+00015399: 3f 9b                 ld b8 $r11 D[$r9]                   | 000153a1: 3f 9b                 ld b8 $r11 D[$r9]
+0001539b: f0 b4 ff              and $r11 0xff                       | 000153a3: f0 b4 ff              and $r11 0xff
+0001539e: 7e da 1f 00           lcall 0x1fda                        | 000153a6: 7e da 1f 00           lcall 0x1fda
+000153a2: a0 0a                 st b32 D[$r0] $r10                  | 000153aa: a0 0a                 st b32 D[$r0] $r10
+
+ rail_init
+000155b4: f9 52              C  mpush $r5                           | 000155bc: f9 52              C  mpush $r5
+000155b6: 32 d5                 mov b8 $r5 $r13                     | 000155be: 32 d5                 mov b8 $r5 $r13
+000155b8: b2 a0                 mov b32 $r0 $r10                    | 000155c0: b2 a0                 mov b32 $r0 $r10
+000155ba: b2 b1                 mov b32 $r1 $r11                    | 000155c2: b2 b1                 mov b32 $r1 $r11
+000155bc: 7e fd e2 01           lcall 0x1e2fd                       | 000155c4: 7e 05 e3 01           lcall 0x1e305
+000155c0: 32 a2                 mov b8 $r2 $r10                     | 000155c8: 32 a2                 mov b8 $r2 $r10
+000155c2: 33 ad 00 0f 01        bra b8 $r10 0x0 ne 0x156d1          | 000155ca: 33 ad 00 0f 01        bra b8 $r10 0x0 ne 0x156d9
+000155c7: 18 19 01              ld b8 $r9 D[$r1+0x1]                | 000155cf: 18 19 01              ld b8 $r9 D[$r1+0x1]
+000155ca: 35 09 04              st b8 D[$r0+0x4] $r9                | 000155d2: 35 09 04              st b8 D[$r0+0x4] $r9
+000155cd: 18 1f 02              ld b8 $r15 D[$r1+0x2]               | 000155d5: 18 1f 02              ld b8 $r15 D[$r1+0x2]
+000155d0: 35 0f 05              st b8 D[$r0+0x5] $r15               | 000155d8: 35 0f 05              st b8 D[$r0+0x5] $r15
+000155d3: 18 19 10              ld b8 $r9 D[$r1+0x10]               | 000155db: 18 19 10              ld b8 $r9 D[$r1+0x10]
+000155d6: 35 09 06              st b8 D[$r0+0x6] $r9                | 000155de: 35 09 06              st b8 D[$r0+0x6] $r9
+000155d9: 32 f9                 mov b8 $r9 $r15                     | 000155e1: 32 f9                 mov b8 $r9 $r15
+000155db: 98 1f 02              ld b32 $r15 D[$r1+0x8]              | 000155e3: 98 1f 02              ld b32 $r15 D[$r1+0x8]
+000155de: 35 0a 0c              st b8 D[$r0+0xc] $r10               | 000155e6: 35 0a 0c              st b8 D[$r0+0xc] $r10
+000155e1: 35 0a 0d              st b8 D[$r0+0xd] $r10               | 000155e9: 35 0a 0d              st b8 D[$r0+0xd] $r10
+000155e4: b5 0f 02              st b32 D[$r0+0x8] $r15              | 000155ec: b5 0f 02              st b32 D[$r0+0x8] $r15
+000155e7: 33 90 00 62           bra b8 $r9 0x0 e 0x15649            | 000155ef: 33 90 00 62           bra b8 $r9 0x0 e 0x15651
+000155eb: 18 1f 03              ld b8 $r15 D[$r1+0x3]               | 000155f3: 18 1f 03              ld b8 $r15 D[$r1+0x3]
+000155ee: 33 f0 00 53           bra b8 $r15 0x0 e 0x15641           | 000155f6: 33 f0 00 53           bra b8 $r15 0x0 e 0x15649
+000155f2: 98 09 04              ld b32 $r9 D[$r0+0x10]              | 000155fa: 98 09 04              ld b32 $r9 D[$r0+0x10]
+000155f5: b3 94 00 44           bra b32 $r9 0x0 ne 0x15639          | 000155fd: b3 94 00 44           bra b32 $r9 0x0 ne 0x15641
+000155f9: c4 fa ff              and $r10 $r15 0xff                  | 00015601: c4 fa ff              and $r10 $r15 0xff
+000155fc: 35 0f 0e              st b8 D[$r0+0xe] $r15               | 00015604: 35 0f 0e              st b8 D[$r0+0xe] $r15
+000155ff: b6 a4 02              shl b32 $r10 0x2                    | 00015607: b6 a4 02              shl b32 $r10 0x2
+00015602: 7e 00 35 00           lcall 0x3500                        | 0001560a: 7e 00 35 00           lcall 0x3500
+00015606: b5 0a 04              st b32 D[$r0+0x10] $r10             | 0001560e: b5 0a 04              st b32 D[$r0+0x10] $r10
+00015609: b3 a0 00 28           bra b32 $r10 0x0 e 0x15631          | 00015611: b3 a0 00 28           bra b32 $r10 0x0 e 0x15639
+0001560d: 18 0f 6d            B ld b8 $r15 D[$r0+0x6d]              | 00015615: 18 0f 6d            B ld b8 $r15 D[$r0+0x6d]
+00015610: 09 ff                 mov $r9 -0x1                        | 00015618: 09 ff                 mov $r9 -0x1
+00015612: 26 f9                 cmp b8 $r15 $r9                     | 0001561a: 26 f9                 cmp b8 $r15 $r9
+00015614: f4 0b 0f              bra e 0x15623                       | 0001561c: f4 0b 0f              bra e 0x1562b
+00015617: 18 19 0c              ld b8 $r9 D[$r1+0xc]                | 0001561f: 18 19 0c              ld b8 $r9 D[$r1+0xc]
+0001561a: 35 09 6c              st b8 D[$r0+0x6c] $r9               | 00015622: 35 09 6c              st b8 D[$r0+0x6c] $r9
+0001561d: 18 1f 0d              ld b8 $r15 D[$r1+0xd]               | 00015625: 18 1f 0d              ld b8 $r15 D[$r1+0xd]
+00015620: 35 0f 6d              st b8 D[$r0+0x6d] $r15              | 00015628: 35 0f 6d              st b8 D[$r0+0x6d] $r15
+00015623: 18 0f 85            B ld b8 $r15 D[$r0+0x85]              | 0001562b: 18 0f 85            B ld b8 $r15 D[$r0+0x85]
+00015626: 09 ff                 mov $r9 -0x1                        | 0001562e: 09 ff                 mov $r9 -0x1
+00015628: 26 f9                 cmp b8 $r15 $r9                     | 00015630: 26 f9                 cmp b8 $r15 $r9
+0001562a: f4 1b 2e              bra ne 0x15658                      | 00015632: f4 1b 2e              bra ne 0x15660
+0001562d: 3e 64 56 01           lbra 0x15664                        | 00015635: 3e 6c 56 01           lbra 0x1566c
+00015631: f8 02               B exit                                | 00015639: f8 02               B exit
+00015633: 02 05                 mov $r2 0x5                         | 0001563b: 02 05                 mov $r2 0x5
+00015635: 3e de 56 01           lbra 0x156de                        | 0001563d: 3e e6 56 01           lbra 0x156e6
+00015639: 18 09 0e            B ld b8 $r9 D[$r0+0xe]                | 00015641: 18 09 0e            B ld b8 $r9 D[$r0+0xe]
+0001563c: 26 f9                 cmp b8 $r15 $r9                     | 00015644: 26 f9                 cmp b8 $r15 $r9
+0001563e: f4 0b cf              bra e 0x1560d                       | 00015646: f4 0b cf              bra e 0x15615
+00015641: f8 02               B exit                                | 00015649: f8 02               B exit
+00015643: 02 02                 mov $r2 0x2                         | 0001564b: 02 02                 mov $r2 0x2
+00015645: 3e de 56 01           lbra 0x156de                        | 0001564d: 3e e6 56 01           lbra 0x156e6
+00015649: 18 09 0e            B ld b8 $r9 D[$r0+0xe]                | 00015651: 18 09 0e            B ld b8 $r9 D[$r0+0xe]
+0001564c: 33 90 00 c1           bra b8 $r9 0x0 e 0x1560d            | 00015654: 33 90 00 c1           bra b8 $r9 0x0 e 0x15615
+00015650: f8 02                 exit                                | 00015658: f8 02                 exit
+00015652: 02 35                 mov $r2 0x35                        | 0001565a: 02 35                 mov $r2 0x35
+00015654: 3e de 56 01           lbra 0x156de                        | 0001565c: 3e e6 56 01           lbra 0x156e6
+00015658: 18 19 0e            B ld b8 $r9 D[$r1+0xe]                | 00015660: 18 19 0e            B ld b8 $r9 D[$r1+0xe]
+0001565b: 35 09 84              st b8 D[$r0+0x84] $r9               | 00015663: 35 09 84              st b8 D[$r0+0x84] $r9
+0001565e: 18 1f 0f              ld b8 $r15 D[$r1+0xf]               | 00015666: 18 1f 0f              ld b8 $r15 D[$r1+0xf]
+00015661: 35 0f 85              st b8 D[$r0+0x85] $r15              | 00015669: 35 0f 85              st b8 D[$r0+0x85] $r15
+00015664: 18 09 06            B ld b8 $r9 D[$r0+0x6]                | 0001566c: 18 09 06            B ld b8 $r9 D[$r0+0x6]
+00015667: 33 90 00 77           bra b8 $r9 0x0 e 0x156de            | 0001566f: 33 90 00 77           bra b8 $r9 0x0 e 0x156e6
+0001566b: 3d 34                 clear b8 $r3                        | 00015673: 3d 34                 clear b8 $r3
+0001566d: 04 ff                 mov $r4 -0x1                        | 00015675: 04 ff                 mov $r4 -0x1
+0001566f: 18 0b 6d            B ld b8 $r11 D[$r0+0x6d]              | 00015677: 18 0b 6d            B ld b8 $r11 D[$r0+0x6d]
+00015672: 10 33 01              add b8 $r3 $r3 0x1                  | 0001567a: 10 33 01              add b8 $r3 $r3 0x1
+00015675: 26 b4                 cmp b8 $r11 $r4                     | 0001567d: 26 b4                 cmp b8 $r11 $r4
+00015677: f4 0b 60              bra e 0x156d7                       | 0001567f: f4 0b 60              bra e 0x156df
+0001567a: 98 09 1e              ld b32 $r9 D[$r0+0x78]              | 00015682: 98 09 1e              ld b32 $r9 D[$r0+0x78]
+0001567d: b3 94 00 5a           bra b32 $r9 0x0 ne 0x156d7          | 00015685: b3 94 00 5a           bra b32 $r9 0x0 ne 0x156df
+00015681: f0 b4 ff              and $r11 0xff                       | 00015689: f0 b4 ff              and $r11 0xff
+00015684: 8a 9c 22 00           mov $r10 0x229c                     | 0001568c: 8a 9c 22 00           mov $r10 0x229c
+00015688: 7e da 25 00           lcall 0x25da                        | 00015690: 7e da 25 00           lcall 0x25da
+0001568c: 18 1f 11              ld b8 $r15 D[$r1+0x11]              | 00015694: 18 1f 11              ld b8 $r15 D[$r1+0x11]
+0001568f: b2 a9                 mov b32 $r9 $r10                    | 00015697: b2 a9                 mov b32 $r9 $r10
+00015691: 90 aa 10              add b32 $r10 $r10 0x10              | 00015699: 90 aa 10              add b32 $r10 $r10 0x10
+00015694: b3 94 00 0c           bra b32 $r9 0x0 ne 0x156a0          | 0001569c: b3 94 00 0c           bra b32 $r9 0x0 ne 0x156a8
+00015698: f8 02                 exit                                | 000156a0: f8 02                 exit
+0001569a: 02 02                 mov $r2 0x2                         | 000156a2: 02 02                 mov $r2 0x2
+0001569c: 3e d1 56 01           lbra 0x156d1                        | 000156a4: 3e d9 56 01           lbra 0x156d9
+000156a0: 35 0f 7d            B st b8 D[$r0+0x7d] $r15              | 000156a8: 35 0f 7d            B st b8 D[$r0+0x7d] $r15
+000156a3: 7e f0 de 01           lcall 0x1def0                       | 000156ab: 7e f8 de 01           lcall 0x1def8
+000156a7: 98 09 1e              ld b32 $r9 D[$r0+0x78]              | 000156af: 98 09 1e              ld b32 $r9 D[$r0+0x78]
+000156aa: 10 aa 01              add b8 $r10 $r10 0x1                | 000156b2: 10 aa 01              add b8 $r10 $r10 0x1
+000156ad: 35 0a 7c              st b8 D[$r0+0x7c] $r10              | 000156b5: 35 0a 7c              st b8 D[$r0+0x7c] $r10
+000156b0: b3 94 00 27           bra b32 $r9 0x0 ne 0x156d7          | 000156b8: b3 94 00 27           bra b32 $r9 0x0 ne 0x156df
+000156b4: c4 ab ff              and $r11 $r10 0xff                  | 000156bc: c4 ab ff              and $r11 $r10 0xff
+000156b7: 94 b9 05              shl b32 $r9 $r11 0x5                | 000156bf: 94 b9 05              shl b32 $r9 $r11 0x5
+000156ba: 32 5a                 mov b8 $r10 $r5                     | 000156c2: 32 5a                 mov b8 $r10 $r5
+000156bc: b6 b4 02              shl b32 $r11 0x2                    | 000156c4: b6 b4 02              shl b32 $r11 0x2
+000156bf: bc 9b b2              sub b32 $r11 $r9 $r11               | 000156c7: bc 9b b2              sub b32 $r11 $r9 $r11
+000156c2: 7e f8 34 00           lcall 0x34f8                        | 000156ca: 7e f8 34 00           lcall 0x34f8
+000156c6: b5 0a 1e              st b32 D[$r0+0x78] $r10             | 000156ce: b5 0a 1e              st b32 D[$r0+0x78] $r10
+000156c9: b3 a4 00 0e           bra b32 $r10 0x0 ne 0x156d7         | 000156d1: b3 a4 00 0e           bra b32 $r10 0x0 ne 0x156df
+000156cd: f8 02                 exit                                | 000156d5: f8 02                 exit
+000156cf: 02 05                 mov $r2 0x5                         | 000156d7: 02 05                 mov $r2 0x5
+000156d1: f8 02               B exit                                | 000156d9: f8 02               B exit
+000156d3: 3e de 56 01           lbra 0x156de                        | 000156db: 3e e6 56 01           lbra 0x156e6
+000156d7: 90 00 18            B add b32 $r0 $r0 0x18                | 000156df: 90 00 18            B add b32 $r0 $r0 0x18
+000156da: 33 34 02 95           bra b8 $r3 0x2 ne 0x1566f           | 000156e2: 33 34 02 95           bra b8 $r3 0x2 ne 0x15677
+000156de: 32 2a               B mov b8 $r10 $r2                     | 000156e6: 32 2a               B mov b8 $r10 $r2
+000156e0: fb 51                 mpopret $r5                         | 000156e8: fb 51                 mpopret $r5
+
+ gain_init
+000156e2: f9 82              C  mpush $r8                           | 000156ea: f9 82              C  mpush $r8
+000156e4: bf b8                 ld b32 $r8 D[$r11]                  | 000156ec: bf b8                 ld b32 $r8 D[$r11]
+000156e6: b2 b0                 mov b32 $r0 $r11                    | 000156ee: b2 b0                 mov b32 $r0 $r11
+000156e8: b2 a3                 mov b32 $r3 $r10                    | 000156f0: b2 a3                 mov b32 $r3 $r10
+000156ea: b2 d2                 mov b32 $r2 $r13                    | 000156f2: b2 d2                 mov b32 $r2 $r13
+000156ec: 7e 86 54 01           lcall 0x15486                       | 000156f4: 7e 8e 54 01           lcall 0x1548e
+000156f0: 32 a4                 mov b8 $r4 $r10                     | 000156f8: 32 a4                 mov b8 $r4 $r10
+000156f2: 33 a4 00 1d           bra b8 $r10 0x0 ne 0x1570f          | 000156fa: 33 a4 00 1d           bra b8 $r10 0x0 ne 0x15717
+000156f6: bf 01                 ld b32 $r1 D[$r0]                   | 000156fe: bf 01                 ld b32 $r1 D[$r0]
+000156f8: 18 3d 02              ld b8 $r13 D[$r3+0x2]               | 00015700: 18 3d 02              ld b8 $r13 D[$r3+0x2]
+000156fb: 90 2b 34              add b32 $r11 $r2 0x34               | 00015703: 90 2b 34              add b32 $r11 $r2 0x34
+000156fe: 8c 8c 0e 00           mov $r12 0xe8c                      | 00015706: 8c 8c 0e 00           mov $r12 0xe8c
+00015702: 90 1a d8              add b32 $r10 $r1 0xd8               | 0001570a: 90 1a d8              add b32 $r10 $r1 0xd8
+00015705: 7e b4 55 01           lcall 0x155b4                       | 0001570d: 7e bc 55 01           lcall 0x155bc
+00015709: 32 a4                 mov b8 $r4 $r10                     | 00015711: 32 a4                 mov b8 $r4 $r10
+0001570b: 33 a0 00 0a           bra b8 $r10 0x0 e 0x15715           | 00015713: 33 a0 00 0a           bra b8 $r10 0x0 e 0x1571d
+0001570f: f8 02               B exit                                | 00015717: f8 02               B exit
+00015711: 3e cb 57 01           lbra 0x157cb                        | 00015719: 3e d3 57 01           lbra 0x157d3
+00015715: 18 29 2c            B ld b8 $r9 D[$r2+0x2c]               | 0001571d: 18 29 2c            B ld b8 $r9 D[$r2+0x2c]
+00015718: b8 15 45 01 00        add b32 $r5 $r1 0x145               | 00015720: b8 15 45 01 00        add b32 $r5 $r1 0x145
+0001571d: 90 10 b0              add b32 $r0 $r1 0xb0                | 00015725: 90 10 b0              add b32 $r0 $r1 0xb0
+00015720: bd 34                 clear b32 $r3                       | 00015728: bd 34                 clear b32 $r3
+00015722: 35 19 79              st b8 D[$r1+0x79] $r9               | 0001572a: 35 19 79              st b8 D[$r1+0x79] $r9
+00015725: 58 2f 17              ld b16 $r15 D[$r2+0x2e]             | 0001572d: 58 2f 17              ld b16 $r15 D[$r2+0x2e]
+00015728: 3d 74                 clear b8 $r7                        | 00015730: 3d 74                 clear b8 $r7
+0001572a: bd 64                 clear b32 $r6                       | 00015732: bd 64                 clear b32 $r6
+0001572c: 75 1f 4e              st b16 D[$r1+0x9c] $r15             | 00015734: 75 1f 4e              st b16 D[$r1+0x9c] $r15
+0001572f: 58 29 18              ld b16 $r9 D[$r2+0x30]              | 00015737: 58 29 18              ld b16 $r9 D[$r2+0x30]
+00015732: 75 19 4f              st b16 D[$r1+0x9e] $r9              | 0001573a: 75 19 4f              st b16 D[$r1+0x9e] $r9
+00015735: 3f 59               B ld b8 $r9 D[$r5]                    | 0001573d: 3f 59               B ld b8 $r9 D[$r5]
+00015737: 0f ff                 mov $r15 -0x1                       | 0001573f: 0f ff                 mov $r15 -0x1
+00015739: 26 9f                 cmp b8 $r9 $r15                     | 00015741: 26 9f                 cmp b8 $r9 $r15
+0001573b: f4 0b 62              bra e 0x1579d                       | 00015743: f4 0b 62              bra e 0x157a5
+0001573e: 98 09 03              ld b32 $r9 D[$r0+0xc]               | 00015746: 98 09 03              ld b32 $r9 D[$r0+0xc]
+00015741: 18 2b 2d              ld b8 $r11 D[$r2+0x2d]              | 00015749: 18 2b 2d              ld b8 $r11 D[$r2+0x2d]
+00015744: b3 94 00 30           bra b32 $r9 0x0 ne 0x15774          | 0001574c: b3 94 00 30           bra b32 $r9 0x0 ne 0x1577c
+00015748: f0 b4 ff              and $r11 0xff                       | 00015750: f0 b4 ff              and $r11 0xff
+0001574b: 3d a4                 clear b8 $r10                       | 00015753: 3d a4                 clear b8 $r10
+0001574d: b6 b4 04              shl b32 $r11 0x4                    | 00015755: b6 b4 04              shl b32 $r11 0x4
+00015750: 7e f8 34 00           lcall 0x34f8                        | 00015758: 7e f8 34 00           lcall 0x34f8
+00015754: b5 0a 03              st b32 D[$r0+0xc] $r10              | 0001575c: b5 0a 03              st b32 D[$r0+0xc] $r10
+00015757: b3 a4 00 0a           bra b32 $r10 0x0 ne 0x15761         | 0001575f: b3 a4 00 0a           bra b32 $r10 0x0 ne 0x15769
+0001575b: 04 05                 mov $r4 0x5                         | 00015763: 04 05                 mov $r4 0x5
+0001575d: 3e cb 57 01           lbra 0x157cb                        | 00015765: 3e d3 57 01           lbra 0x157d3
+00015761: 18 29 2d            B ld b8 $r9 D[$r2+0x2d]               | 00015769: 18 29 2d            B ld b8 $r9 D[$r2+0x2d]
+00015764: f0 94 ff              and $r9 0xff                        | 0001576c: f0 94 ff              and $r9 0xff
+00015767: b6 94 03              shl b32 $r9 0x3                     | 0001576f: b6 94 03              shl b32 $r9 0x3
+0001576a: bc a9 90              add b32 $r9 $r10 $r9                | 00015772: bc a9 90              add b32 $r9 $r10 $r9
+0001576d: b5 09 04              st b32 D[$r0+0x10] $r9              | 00015775: b5 09 04              st b32 D[$r0+0x10] $r9
+00015770: 3e 7e 57 01           lbra 0x1577e                        | 00015778: 3e 86 57 01           lbra 0x15786
+00015774: 18 09 02            B ld b8 $r9 D[$r0+0x2]                | 0001577c: 18 09 02            B ld b8 $r9 D[$r0+0x2]
+00015777: 26 9b                 cmp b8 $r9 $r11                     | 0001577f: 26 9b                 cmp b8 $r9 $r11
+00015779: f4 0b 05              bra e 0x1577e                       | 00015781: f4 0b 05              bra e 0x15786
+0001577c: f8 02                 exit                                | 00015784: f8 02                 exit
+0001577e: 20 07               B st b8 D[$r0] $r7                    | 00015786: 20 07               B st b8 D[$r0] $r7
+00015780: 18 29 2d              ld b8 $r9 D[$r2+0x2d]               | 00015788: 18 29 2d              ld b8 $r9 D[$r2+0x2d]
+00015783: 35 07 01              st b8 D[$r0+0x1] $r7                | 0001578b: 35 07 01              st b8 D[$r0+0x1] $r7
+00015786: 94 3f 04              shl b32 $r15 $r3 0x4                | 0001578e: 94 3f 04              shl b32 $r15 $r3 0x4
+00015789: 35 09 02              st b8 D[$r0+0x2] $r9                | 00015791: 35 09 02              st b8 D[$r0+0x2] $r9
+0001578c: 94 39 02              shl b32 $r9 $r3 0x2                 | 00015794: 94 39 02              shl b32 $r9 $r3 0x2
+0001578f: bc 9f 90              add b32 $r9 $r9 $r15                | 00015797: bc 9f 90              add b32 $r9 $r9 $r15
+00015792: 90 99 b4              add b32 $r9 $r9 0xb4                | 0001579a: 90 99 b4              add b32 $r9 $r9 0xb4
+00015795: bc 19 90              add b32 $r9 $r1 $r9                 | 0001579d: bc 19 90              add b32 $r9 $r1 $r9
+00015798: b5 96 01              st b32 D[$r9+0x4] $r6               | 000157a0: b5 96 01              st b32 D[$r9+0x4] $r6
+0001579b: a0 96                 st b32 D[$r9] $r6                   | 000157a3: a0 96                 st b32 D[$r9] $r6
+0001579d: 90 33 01            B add b32 $r3 $r3 0x1                 | 000157a5: 90 33 01            B add b32 $r3 $r3 0x1
+000157a0: 90 55 18              add b32 $r5 $r5 0x18                | 000157a8: 90 55 18              add b32 $r5 $r5 0x18
+000157a3: 90 00 14              add b32 $r0 $r0 0x14                | 000157ab: 90 00 14              add b32 $r0 $r0 0x14
+000157a6: b3 34 02 8f           bra b32 $r3 0x2 ne 0x15735          | 000157ae: b3 34 02 8f           bra b32 $r3 0x2 ne 0x1573d
+000157aa: b3 84 00 21           bra b32 $r8 0x0 ne 0x157cb          | 000157b2: b3 84 00 21           bra b32 $r8 0x0 ne 0x157d3
+000157ae: 89 c4 23 00           mov $r9 0x23c4                      | 000157b6: 89 c4 23 00           mov $r9 0x23c4
+000157b2: 98 99 2a              ld b32 $r9 D[$r9+0xa8]              | 000157ba: 98 99 2a              ld b32 $r9 D[$r9+0xa8]
+000157b5: 90 1b a0              add b32 $r11 $r1 0xa0               | 000157bd: 90 1b a0              add b32 $r11 $r1 0xa0
+000157b8: 98 9a 19              ld b32 $r10 D[$r9+0x64]             | 000157c0: 98 9a 19              ld b32 $r10 D[$r9+0x64]
+000157bb: 7e be cd 01           lcall 0x1cdbe                       | 000157c3: 7e c6 cd 01           lcall 0x1cdc6
+000157bf: 8f 88 0e 00           mov $r15 0xe88                      | 000157c7: 8f 88 0e 00           mov $r15 0xe88
+000157c3: 09 ff                 mov $r9 -0x1                        | 000157cb: 09 ff                 mov $r9 -0x1
+000157c5: b5 1f 01              st b32 D[$r1+0x4] $r15              | 000157cd: b5 1f 01              st b32 D[$r1+0x4] $r15
+000157c8: b5 19 44              st b32 D[$r1+0x110] $r9             | 000157d0: b5 19 44              st b32 D[$r1+0x110] $r9
+000157cb: 32 4a               B mov b8 $r10 $r4                     | 000157d3: 32 4a               B mov b8 $r10 $r4
+000157cd: fb 81                 mpopret $r8                         | 000157d5: fb 81                 mpopret $r8
+000157cf: 7e fd e2 01        C  lcall 0x1e2fd                       | 000157d7: 7e 05 e3 01        C  lcall 0x1e305
+000157d3: 33 a0 00 06           bra b8 $r10 0x0 e 0x157d9           | 000157db: 33 a0 00 06           bra b8 $r10 0x0 e 0x157e1
+000157d7: f8 02                 exit                                | 000157df: f8 02                 exit
+000157d9: f8 00               B ret                                 | 000157e1: f8 00               B ret
+
+ history_budget
+000175fb: f9 32              C  mpush $r3                           | 00017603: f9 32              C  mpush $r3
+000175fd: 18 a9 28              ld b8 $r9 D[$r10+0x28]              | 00017605: 18 a9 28              ld b8 $r9 D[$r10+0x28]
+00017600: b2 a0                 mov b32 $r0 $r10                    | 00017608: b2 a0                 mov b32 $r0 $r10
+00017602: b2 b3                 mov b32 $r3 $r11                    | 0001760a: b2 b3                 mov b32 $r3 $r11
+00017604: 33 99 00 ac 00        bra b8 $r9 0x0 e 0x176b0            | 0001760c: 33 99 00 ac 00        bra b8 $r9 0x0 e 0x176b8
+00017609: 98 a9 08              ld b32 $r9 D[$r10+0x20]             | 00017611: 98 a9 08              ld b32 $r9 D[$r10+0x20]
+0001760c: 98 ae 0d              ld b32 $r14 D[$r10+0x34]            | 00017614: 98 ae 0d              ld b32 $r14 D[$r10+0x34]
+0001760f: 98 af 0e              ld b32 $r15 D[$r10+0x38]            | 00017617: 98 af 0e              ld b32 $r15 D[$r10+0x38]
+00017612: 3d d4                 clear b8 $r13                       | 0001761a: 3d d4                 clear b8 $r13
+00017614: bb 9b 02              sub b32 $r9 $r11                    | 0001761c: bb 9b 02              sub b32 $r9 $r11
+00017617: bc f9 e9              st b32 D[$r15+$r14*0x4] $r9         | 0001761f: bc f9 e9              st b32 D[$r15+$r14*0x4] $r9
+0001761a: bd 94                 clear b32 $r9                       | 00017622: bd 94                 clear b32 $r9
+0001761c: b5 a9 0c              st b32 D[$r10+0x30] $r9             | 00017624: b5 a9 0c              st b32 D[$r10+0x30] $r9
+0001761f: 3e 35 76 01           lbra 0x17635                        | 00017627: 3e 3d 76 01           lbra 0x1763d
+00017623: 98 09 0e            B ld b32 $r9 D[$r0+0x38]              | 0001762b: 98 09 0e            B ld b32 $r9 D[$r0+0x38]
+00017626: 98 0f 0c              ld b32 $r15 D[$r0+0x30]             | 0001762e: 98 0f 0c              ld b32 $r15 D[$r0+0x30]
+00017629: 10 dd 01              add b8 $r13 $r13 0x1                | 00017631: 10 dd 01              add b8 $r13 $r13 0x1
+0001762c: bc 9e 98              ld b32 $r9 D[$r9+$r14*0x4]          | 00017634: bc 9e 98              ld b32 $r9 D[$r9+$r14*0x4]
+0001762f: bc f9 f0              add b32 $r15 $r15 $r9               | 00017637: bc f9 f0              add b32 $r15 $r15 $r9
+00017632: b5 0f 0c              st b32 D[$r0+0x30] $r15             | 0001763a: b5 0f 0c              st b32 D[$r0+0x30] $r15
+00017635: 18 09 28            B ld b8 $r9 D[$r0+0x28]               | 0001763d: 18 09 28            B ld b8 $r9 D[$r0+0x28]
+00017638: c4 de ff              and $r14 $r13 0xff                  | 00017640: c4 de ff              and $r14 $r13 0xff
+0001763b: 26 d9                 cmp b8 $r13 $r9                     | 00017643: 26 d9                 cmp b8 $r13 $r9
+0001763d: f4 08 e6              bra b 0x17623                       | 00017645: f4 08 e6              bra b 0x1762b
+00017640: 18 0b 29              ld b8 $r11 D[$r0+0x29]              | 00017648: 18 0b 29              ld b8 $r11 D[$r0+0x29]
+00017643: 98 0a 0c              ld b32 $r10 D[$r0+0x30]             | 0001764b: 98 0a 0c              ld b32 $r10 D[$r0+0x30]
+00017646: f0 b4 ff              and $r11 0xff                       | 0001764e: f0 b4 ff              and $r11 0xff
+00017649: 7e 5e 1f 00           lcall 0x1f5e                        | 00017651: 7e 5e 1f 00           lcall 0x1f5e
+0001764d: bc 3a a2              sub b32 $r10 $r3 $r10               | 00017655: bc 3a a2              sub b32 $r10 $r3 $r10
+00017650: b5 0a 0f              st b32 D[$r0+0x3c] $r10             | 00017658: b5 0a 0f              st b32 D[$r0+0x3c] $r10
+00017653: b2 a2                 mov b32 $r2 $r10                    | 0001765b: b2 a2                 mov b32 $r2 $r10
+00017655: b0 a6 00              cmp b32 $r10 0x0                    | 0001765d: b0 a6 00              cmp b32 $r10 0x0
+00017658: f4 1f 05              bra ge 0x1765d                      | 00017660: f4 1f 05              bra ge 0x17665
+0001765b: bd 24                 clear b32 $r2                       | 00017663: bd 24                 clear b32 $r2
+0001765d: 58 0b 15            B ld b16 $r11 D[$r0+0x2a]             | 00017665: 58 0b 15            B ld b16 $r11 D[$r0+0x2a]
+00017660: b2 3a                 mov b32 $r10 $r3                    | 00017668: b2 3a                 mov b32 $r10 $r3
+00017662: f0 b3 00              sethi $r11 0x0                      | 0001766a: f0 b3 00              sethi $r11 0x0
+00017665: 7e da 1f 00           lcall 0x1fda                        | 0001766d: 7e da 1f 00           lcall 0x1fda
+00017669: 95 a9 0c              shr b32 $r9 $r10 0xc                | 00017671: 95 a9 0c              shr b32 $r9 $r10 0xc
+0001766c: c7 aa 0b              extr $r10 $r10 0xb:0xb              | 00017674: c7 aa 0b              extr $r10 $r10 0xb:0xb
+0001766f: bc a9 10              add b32 $r1 $r10 $r9                | 00017677: bc a9 10              add b32 $r1 $r10 $r9
+00017672: a6 12                 cmp b32 $r1 $r2                     | 0001767a: a6 12                 cmp b32 $r1 $r2
+00017674: f4 18 05              bra ae 0x17679                      | 0001767c: f4 18 05              bra ae 0x17681
+00017677: b2 21                 mov b32 $r1 $r2                     | 0001767f: b2 21                 mov b32 $r1 $r2
+00017679: 58 0b 16            B ld b16 $r11 D[$r0+0x2c]             | 00017681: 58 0b 16            B ld b16 $r11 D[$r0+0x2c]
+0001767c: b2 3a                 mov b32 $r10 $r3                    | 00017684: b2 3a                 mov b32 $r10 $r3
+0001767e: f0 b3 00              sethi $r11 0x0                      | 00017686: f0 b3 00              sethi $r11 0x0
+00017681: 7e da 1f 00           lcall 0x1fda                        | 00017689: 7e da 1f 00           lcall 0x1fda
+00017685: b2 1b                 mov b32 $r11 $r1                    | 0001768d: b2 1b                 mov b32 $r11 $r1
+00017687: 95 a9 0c              shr b32 $r9 $r10 0xc                | 0001768f: 95 a9 0c              shr b32 $r9 $r10 0xc
+0001768a: c7 aa 0b              extr $r10 $r10 0xb:0xb              | 00017692: c7 aa 0b              extr $r10 $r10 0xb:0xb
+0001768d: bc a9 a0              add b32 $r10 $r10 $r9               | 00017695: bc a9 a0              add b32 $r10 $r10 $r9
+00017690: a6 1a                 cmp b32 $r1 $r10                    | 00017698: a6 1a                 cmp b32 $r1 $r10
+00017692: f4 0d 05              bra be 0x17697                      | 0001769a: f4 0d 05              bra be 0x1769f
+00017695: b2 ab                 mov b32 $r11 $r10                   | 0001769d: b2 ab                 mov b32 $r11 $r10
+00017697: 98 09 0d            B ld b32 $r9 D[$r0+0x34]              | 0001769f: 98 09 0d            B ld b32 $r9 D[$r0+0x34]
+0001769a: 18 0f 28              ld b8 $r15 D[$r0+0x28]              | 000176a2: 18 0f 28              ld b8 $r15 D[$r0+0x28]
+0001769d: 90 99 01              add b32 $r9 $r9 0x1                 | 000176a5: 90 99 01              add b32 $r9 $r9 0x1
+000176a0: b5 09 0d              st b32 D[$r0+0x34] $r9              | 000176a8: b5 09 0d              st b32 D[$r0+0x34] $r9
+000176a3: f0 f4 ff              and $r15 0xff                       | 000176ab: f0 f4 ff              and $r15 0xff
+000176a6: a6 9f                 cmp b32 $r9 $r15                    | 000176ae: a6 9f                 cmp b32 $r9 $r15
+000176a8: f4 1b 08              bra ne 0x176b0                      | 000176b0: f4 1b 08              bra ne 0x176b8
+000176ab: bd 94                 clear b32 $r9                       | 000176b3: bd 94                 clear b32 $r9
+000176ad: b5 09 0d              st b32 D[$r0+0x34] $r9              | 000176b5: b5 09 0d              st b32 D[$r0+0x34] $r9
+000176b0: b2 ba               B mov b32 $r10 $r11                   | 000176b8: b2 ba               B mov b32 $r10 $r11
+000176b2: fb 31                 mpopret $r3                         | 000176ba: fb 31                 mpopret $r3
+
+ gain_use
+000182cb: a6 01               B cmp b32 $r0 $r1                     | 000182d3: a6 01               B cmp b32 $r0 $r1
+000182cd: f4 0d 24              bra be 0x182f1                      | 000182d5: f4 0d 24              bra be 0x182f9
+000182d0: 58 2b 4e              ld b16 $r11 D[$r2+0x9c]             | 000182d8: 58 2b 4e              ld b16 $r11 D[$r2+0x9c]
+000182d3: 73 b0 00 1e           bra b16 $r11 0x0 e 0x182f1          | 000182db: 73 b0 00 1e           bra b16 $r11 0x0 e 0x182f9
+000182d7: bc 01 a2              sub b32 $r10 $r0 $r1                | 000182df: bc 01 a2              sub b32 $r10 $r0 $r1
+000182da: f0 b3 00              sethi $r11 0x0                      | 000182e2: f0 b3 00              sethi $r11 0x0
+000182dd: 7e da 1f 00           lcall 0x1fda                        | 000182e5: 7e da 1f 00           lcall 0x1fda
+000182e1: c7 a9 0b              extr $r9 $r10 0xb:0xb               | 000182e9: c7 a9 0b              extr $r9 $r10 0xb:0xb
+000182e4: b6 a5 0c              shr b32 $r10 0xc                    | 000182ec: b6 a5 0c              shr b32 $r10 0xc
+000182e7: bc a1 a0              add b32 $r10 $r10 $r1               | 000182ef: bc a1 a0              add b32 $r10 $r10 $r1
+000182ea: bc a9 00              add b32 $r0 $r10 $r9                | 000182f2: bc a9 00              add b32 $r0 $r10 $r9
+000182ed: 3e 13 83 01           lbra 0x18313                        | 000182f5: 3e 1b 83 01           lbra 0x1831b
+000182f1: a6 01               B cmp b32 $r0 $r1                     | 000182f9: a6 01               B cmp b32 $r0 $r1
+000182f3: f4 18 20              bra ae 0x18313                      | 000182fb: f4 18 20              bra ae 0x1831b
+000182f6: 58 2b 4f              ld b16 $r11 D[$r2+0x9e]             | 000182fe: 58 2b 4f              ld b16 $r11 D[$r2+0x9e]
+000182f9: 73 b0 00 1a           bra b16 $r11 0x0 e 0x18313          | 00018301: 73 b0 00 1a           bra b16 $r11 0x0 e 0x1831b
+000182fd: bc 10 a2              sub b32 $r10 $r1 $r0                | 00018305: bc 10 a2              sub b32 $r10 $r1 $r0
+00018300: f0 b3 00              sethi $r11 0x0                      | 00018308: f0 b3 00              sethi $r11 0x0
+00018303: 7e da 1f 00           lcall 0x1fda                        | 0001830b: 7e da 1f 00           lcall 0x1fda
+00018307: c7 a9 0b              extr $r9 $r10 0xb:0xb               | 0001830f: c7 a9 0b              extr $r9 $r10 0xb:0xb
+0001830a: b6 a5 0c              shr b32 $r10 0xc                    | 00018312: b6 a5 0c              shr b32 $r10 0xc
+0001830d: bc 1a a2              sub b32 $r10 $r1 $r10               | 00018315: bc 1a a2              sub b32 $r10 $r1 $r10
+00018310: bc a9 02              sub b32 $r0 $r10 $r9                | 00018318: bc a9 02              sub b32 $r0 $r10 $r9
+00018313: b2 0a               B mov b32 $r10 $r0                    | 0001831b: b2 0a               B mov b32 $r10 $r0
+00018315: 4b e8 03              mov $r11 0x3e8                      | 0001831d: 4b e8 03              mov $r11 0x3e8
+00018318: 7e da 1f 00           lcall 0x1fda                        | 00018320: 7e da 1f 00           lcall 0x1fda
+0001831c: 89 c4 23 00           mov $r9 0x23c4                      | 00018324: 89 c4 23 00           mov $r9 0x23c4
+00018320: 98 99 2a              ld b32 $r9 D[$r9+0xa8]              | 00018328: 98 99 2a              ld b32 $r9 D[$r9+0xa8]
+
+ policy_setup
+0001d98c: 89 78 50 01           mov $r9 0x15078                     | 0001d994: 89 80 50 01           mov $r9 0x15080
+0001d990: b0 91 00              st b32 D[$sp] $r9                   | 0001d998: b0 91 00              st b32 D[$sp] $r9
+0001d993: bd 94                 clear b32 $r9                       | 0001d99b: bd 94                 clear b32 $r9
+0001d995: b0 91 06              st b32 D[$sp+0x18] $r9              | 0001d99d: b0 91 06              st b32 D[$sp+0x18] $r9
+0001d998: b0 91 04              st b32 D[$sp+0x10] $r9              | 0001d9a0: b0 91 04              st b32 D[$sp+0x10] $r9
+0001d99b: b0 91 05              st b32 D[$sp+0x14] $r9              | 0001d9a3: b0 91 05              st b32 D[$sp+0x14] $r9
+0001d99e: 09 70                 mov $r9 0x70                        | 0001d9a6: 09 70                 mov $r9 0x70
+0001d9a0: b0 91 01              st b32 D[$sp+0x4] $r9               | 0001d9a8: b0 91 01              st b32 D[$sp+0x4] $r9
+0001d9a3: 89 f0 66 01           mov $r9 0x166f0                     | 0001d9ab: 89 f0 66 01           mov $r9 0x166f0
+0001d9a7: 8a 2c 24 00           mov $r10 0x242c                     | 0001d9af: 8a 2c 24 00           mov $r10 0x242c
+0001d9ab: b0 91 02              st b32 D[$sp+0x8] $r9               | 0001d9b3: b0 91 02              st b32 D[$sp+0x8] $r9
+0001d9ae: 0b 01                 mov $r11 0x1                        | 0001d9b6: 0b 01                 mov $r11 0x1
+0001d9b0: b2 3c                 mov b32 $r12 $r3                    | 0001d9b8: b2 3c                 mov b32 $r12 $r3
+0001d9b2: 8d fa 50 01           mov $r13 0x150fa                    | 0001d9ba: 8d 02 51 01           mov $r13 0x15102
+0001d9b6: 4e 80 00              mov $r14 0x80                       | 0001d9be: 4e 80 00              mov $r14 0x80
+0001d9b9: 7e fb e1 01           lcall 0x1e1fb                       | 0001d9c1: 7e 03 e2 01           lcall 0x1e203
+
+ relation_setup
+0001da08: 49 10 00              mov $r9 0x10                        | 0001da10: 49 10 00              mov $r9 0x10
+0001da0b: f1 93 00 00           sethi $r9 0x0                       | 0001da13: f1 93 00 00           sethi $r9 0x0
+0001da0f: 30 91 0c              st b8 D[$sp+0xc] $r9                | 0001da17: 30 91 0c              st b8 D[$sp+0xc] $r9
+0001da12: 89 cd 5a 01           mov $r9 0x15acd                     | 0001da1a: 89 d5 5a 01           mov $r9 0x15ad5
+0001da16: b0 91 00              st b32 D[$sp] $r9                   | 0001da1e: b0 91 00              st b32 D[$sp] $r9
+0001da19: 09 30                 mov $r9 0x30                        | 0001da21: 09 30                 mov $r9 0x30
+0001da1b: b0 91 01              st b32 D[$sp+0x4] $r9               | 0001da23: b0 91 01              st b32 D[$sp+0x4] $r9
+0001da1e: 89 70 75 01           mov $r9 0x17570                     | 0001da26: 89 70 75 01           mov $r9 0x17570
+0001da22: bd 24                 clear b32 $r2                       | 0001da2a: bd 24                 clear b32 $r2
+0001da24: 0b 01                 mov $r11 0x1                        | 0001da2c: 0b 01                 mov $r11 0x1
+0001da26: b2 3c                 mov b32 $r12 $r3                    | 0001da2e: b2 3c                 mov b32 $r12 $r3
+0001da28: b0 21 04              st b32 D[$sp+0x10] $r2              | 0001da30: b0 21 04              st b32 D[$sp+0x10] $r2
+0001da2b: b0 21 05              st b32 D[$sp+0x14] $r2              | 0001da33: b0 21 05              st b32 D[$sp+0x14] $r2
+0001da2e: b0 21 06              st b32 D[$sp+0x18] $r2              | 0001da36: b0 21 06              st b32 D[$sp+0x18] $r2
+0001da31: b0 91 02              st b32 D[$sp+0x8] $r9               | 0001da39: b0 91 02              st b32 D[$sp+0x8] $r9
+0001da34: 8a 40 24 00           mov $r10 0x2440                     | 0001da3c: 8a 40 24 00           mov $r10 0x2440
+0001da38: 8d f8 e6 01           mov $r13 0x1e6f8                    | 0001da40: 8d 00 e7 01           mov $r13 0x1e700
+0001da3c: 0e 10                 mov $r14 0x10                       | 0001da44: 0e 10                 mov $r14 0x10
+0001da3e: 7e fb e1 01           lcall 0x1e1fb                       | 0001da46: 7e 03 e2 01           lcall 0x1e203
+
+ group_copy
+0001e41c: f4 30 f8           C  add $sp -0x8                        | 0001e424: f4 30 f8           C  add $sp -0x8
+0001e41f: f9 82                 mpush $r8                           | 0001e427: f9 82                 mpush $r8
+0001e421: b2 a1                 mov b32 $r1 $r10                    | 0001e429: b2 a1                 mov b32 $r1 $r10
+0001e423: b2 d2                 mov b32 $r2 $r13                    | 0001e42b: b2 d2                 mov b32 $r2 $r13
+0001e425: b2 e0                 mov b32 $r0 $r14                    | 0001e42d: b2 e0                 mov b32 $r0 $r14
+0001e427: b4 30 0e              ld b32 $r3 D[$sp+0x38]              | 0001e42f: b4 30 0e              ld b32 $r3 D[$sp+0x38]
+0001e42a: b4 70 10              ld b32 $r7 D[$sp+0x40]              | 0001e432: b4 70 10              ld b32 $r7 D[$sp+0x40]
+0001e42d: bf c6                 ld b32 $r6 D[$r12]                  | 0001e435: bf c6                 ld b32 $r6 D[$r12]
+0001e42f: b3 a9 00 35 01        bra b32 $r10 0x0 e 0x1e564          | 0001e437: b3 a9 00 35 01        bra b32 $r10 0x0 e 0x1e56c
+0001e434: 98 cc 01              ld b32 $r12 D[$r12+0x4]             | 0001e43c: 98 cc 01              ld b32 $r12 D[$r12+0x4]
+0001e437: a6 ce                 cmp b32 $r12 $r14                   | 0001e43f: a6 ce                 cmp b32 $r12 $r14
+0001e439: f4 08 0b              bra b 0x1e444                       | 0001e441: f4 08 0b              bra b 0x1e44c
+0001e43c: b4 90 0d              ld b32 $r9 D[$sp+0x34]              | 0001e444: b4 90 0d              ld b32 $r9 D[$sp+0x34]
+0001e43f: a6 c9                 cmp b32 $r12 $r9                    | 0001e447: a6 c9                 cmp b32 $r12 $r9
+0001e441: f4 18 0b              bra ae 0x1e44c                      | 0001e449: f4 18 0b              bra ae 0x1e454
+0001e444: f8 02               B exit                                | 0001e44c: f8 02               B exit
+0001e446: 0a 2f                 mov $r10 0x2f                       | 0001e44e: 0a 2f                 mov $r10 0x2f
+0001e448: 3e 61 e5 01           lbra 0x1e561                        | 0001e450: 3e 69 e5 01           lbra 0x1e569
+0001e44c: 20 ab               B st b8 D[$r10] $r11                  | 0001e454: 20 ab               B st b8 D[$r10] $r11
+0001e44e: 34 f0 3c              ld b8 $r15 D[$sp+0x3c]              | 0001e456: 34 f0 3c              ld b8 $r15 D[$sp+0x3c]
+0001e451: b2 3b                 mov b32 $r11 $r3                    | 0001e459: b2 3b                 mov b32 $r11 $r3
+0001e453: b2 ec                 mov b32 $r12 $r14                   | 0001e45b: b2 ec                 mov b32 $r12 $r14
+0001e455: 35 af 02              st b8 D[$r10+0x2] $r15              | 0001e45d: 35 af 02              st b8 D[$r10+0x2] $r15
+0001e458: b2 6a                 mov b32 $r10 $r6                    | 0001e460: b2 6a                 mov b32 $r10 $r6
+0001e45a: 7e 0d 21 00           lcall 0x210d                        | 0001e462: 7e 0d 21 00           lcall 0x210d
+0001e45e: 33 ad 00 be 00        bra b8 $r10 0x0 ne 0x1e51c          | 0001e466: 33 ad 00 be 00        bra b8 $r10 0x0 ne 0x1e524
+0001e463: bc 30 30              add b32 $r3 $r3 $r0                 | 0001e46b: bc 30 30              add b32 $r3 $r3 $r0
+0001e466: b2 1a                 mov b32 $r10 $r1                    | 0001e46e: b2 1a                 mov b32 $r10 $r1
+0001e468: b0 31 09              st b32 D[$sp+0x24] $r3              | 0001e470: b0 31 09              st b32 D[$sp+0x24] $r3
+0001e46b: b2 6b                 mov b32 $r11 $r6                    | 0001e473: b2 6b                 mov b32 $r11 $r6
+0001e46d: f9 25                 call $r2                            | 0001e475: f9 25                 call $r2
+0001e46f: 33 ad 00 ad 00        bra b8 $r10 0x0 ne 0x1e51c          | 0001e477: 33 ad 00 ad 00        bra b8 $r10 0x0 ne 0x1e524
+0001e474: 3f 19                 ld b8 $r9 D[$r1]                    | 0001e47c: 3f 19                 ld b8 $r9 D[$r1]
+0001e476: 33 90 02 11           bra b8 $r9 0x2 e 0x1e487            | 0001e47e: 33 90 02 11           bra b8 $r9 0x2 e 0x1e48f
+0001e47a: 33 90 03 1a           bra b8 $r9 0x3 e 0x1e494            | 0001e482: 33 90 03 1a           bra b8 $r9 0x3 e 0x1e49c
+0001e47e: 33 9d 01 ee 00        bra b8 $r9 0x1 ne 0x1e56c           | 0001e486: 33 9d 01 ee 00        bra b8 $r9 0x1 ne 0x1e574
+0001e483: 3e 8e e4 01           lbra 0x1e48e                        | 0001e48b: 3e 96 e4 01           lbra 0x1e496
+0001e487: 4b ff 00            B mov $r11 0xff                       | 0001e48f: 4b ff 00            B mov $r11 0xff
+0001e48a: 3e 97 e4 01           lbra 0x1e497                        | 0001e492: 3e 9f e4 01           lbra 0x1e49f
+0001e48e: 0b 20               B mov $r11 0x20                       | 0001e496: 0b 20               B mov $r11 0x20
+0001e490: 3e 97 e4 01           lbra 0x1e497                        | 0001e498: 3e 9f e4 01           lbra 0x1e49f
+0001e494: 4b 00 02            B mov $r11 0x200                      | 0001e49c: 4b 00 02            B mov $r11 0x200
+0001e497: e4 b9 ff ff         B and $r9 $r11 0xffff                 | 0001e49f: e4 b9 ff ff         B and $r9 $r11 0xffff
+0001e49b: 60 7b                 st b16 D[$r7] $r11                  | 0001e4a3: 60 7b                 st b16 D[$r7] $r11
+0001e49d: 92 99 01              sub b32 $r9 $r9 0x1                 | 0001e4a5: 92 99 01              sub b32 $r9 $r9 0x1
+0001e4a0: 7d f4                 clear b16 $r15                      | 0001e4a8: 7d f4                 clear b16 $r15
+0001e4a2: b6 95 05              shr b32 $r9 0x5                     | 0001e4aa: b6 95 05              shr b32 $r9 0x5
+0001e4a5: bd d4                 clear b32 $r13                      | 0001e4ad: bd d4                 clear b32 $r13
+0001e4a7: 50 9e 01              add b16 $r14 $r9 0x1                | 0001e4af: 50 9e 01              add b16 $r14 $r9 0x1
+0001e4aa: 75 7e 01              st b16 D[$r7+0x2] $r14              | 0001e4b2: 75 7e 01              st b16 D[$r7+0x2] $r14
+0001e4ad: 3e be e4 01           lbra 0x1e4be                        | 0001e4b5: 3e c6 e4 01           lbra 0x1e4c6
+0001e4b1: e4 f9 ff ff         B and $r9 $r15 0xffff                 | 0001e4b9: e4 f9 ff ff         B and $r9 $r15 0xffff
+0001e4b5: 50 ff 01              add b16 $r15 $r15 0x1               | 0001e4bd: 50 ff 01              add b16 $r15 $r15 0x1
+0001e4b8: 90 99 01              add b32 $r9 $r9 0x1                 | 0001e4c0: 90 99 01              add b32 $r9 $r9 0x1
+0001e4bb: bc 7d 99              st b32 D[$r7+$r9*0x4] $r13          | 0001e4c3: bc 7d 99              st b32 D[$r7+$r9*0x4] $r13
+0001e4be: 66 fe               B cmp b16 $r15 $r14                   | 0001e4c6: 66 fe               B cmp b16 $r15 $r14
+0001e4c0: f4 08 f1              bra b 0x1e4b1                       | 0001e4c8: f4 08 f1              bra b 0x1e4b9
+0001e4c3: b2 7a                 mov b32 $r10 $r7                    | 0001e4cb: b2 7a                 mov b32 $r10 $r7
+0001e4c5: 90 6c 08              add b32 $r12 $r6 0x8                | 0001e4cd: 90 6c 08              add b32 $r12 $r6 0x8
+0001e4c8: 7e 88 e1 01           lcall 0x1e188                       | 0001e4d0: 7e 90 e1 01           lcall 0x1e190
+0001e4cc: 33 a4 00 50           bra b8 $r10 0x0 ne 0x1e51c          | 0001e4d4: 33 a4 00 50           bra b8 $r10 0x0 ne 0x1e524
+0001e4d0: 90 19 0c              add b32 $r9 $r1 0xc                 | 0001e4d8: 90 19 0c              add b32 $r9 $r1 0xc
+0001e4d3: 3d 54                 clear b8 $r5                        | 0001e4db: 3d 54                 clear b8 $r5
+0001e4d5: b0 91 0a              st b32 D[$sp+0x28] $r9              | 0001e4dd: b0 91 0a              st b32 D[$sp+0x28] $r9
+0001e4d8: 3e 51 e5 01           lbra 0x1e551                        | 0001e4e0: 3e 59 e5 01           lbra 0x1e559
+0001e4dc: 90 f9 01            B add b32 $r9 $r15 0x1                | 0001e4e4: 90 f9 01            B add b32 $r9 $r15 0x1
+0001e4df: 54 f8 05              shl b16 $r8 $r15 0x5                | 0001e4e7: 54 f8 05              shl b16 $r8 $r15 0x5
+0001e4e2: bc 79 28              ld b32 $r2 D[$r7+$r9*0x4]           | 0001e4ea: bc 79 28              ld b32 $r2 D[$r7+$r9*0x4]
+0001e4e5: 3d 34                 clear b8 $r3                        | 0001e4ed: 3d 34                 clear b8 $r3
+0001e4e7: 3e 4a e5 01           lbra 0x1e54a                        | 0001e4ef: 3e 52 e5 01           lbra 0x1e552
+0001e4eb: c4 29 01            B and $r9 $r2 0x1                     | 0001e4f3: c4 29 01            B and $r9 $r2 0x1
+0001e4ee: f4 0b 56              bra e 0x1e544                       | 0001e4f6: f4 0b 56              bra e 0x1e54c
+0001e4f1: b4 b0 0d              ld b32 $r11 D[$sp+0x34]             | 0001e4f9: b4 b0 0d              ld b32 $r11 D[$sp+0x34]
+0001e4f4: c4 39 ff              and $r9 $r3 0xff                    | 0001e4fc: c4 39 ff              and $r9 $r3 0xff
+0001e4f7: 7c 89 00              add b16 $r0 $r8 $r9                 | 0001e4ff: 7c 89 00              add b16 $r0 $r8 $r9
+0001e4fa: e4 0a ff ff           and $r10 $r0 0xffff                 | 0001e502: e4 0a ff ff           and $r10 $r0 0xffff
+0001e4fe: 7e da 1f 00           lcall 0x1fda                        | 0001e506: 7e da 1f 00           lcall 0x1fda
+0001e502: b4 f0 09              ld b32 $r15 D[$sp+0x24]             | 0001e50a: b4 f0 09              ld b32 $r15 D[$sp+0x24]
+0001e505: b4 c0 0d              ld b32 $r12 D[$sp+0x34]             | 0001e50d: b4 c0 0d              ld b32 $r12 D[$sp+0x34]
+0001e508: e4 09 ff ff           and $r9 $r0 0xffff                  | 0001e510: e4 09 ff ff           and $r9 $r0 0xffff
+0001e50c: 94 94 02              shl b32 $r4 $r9 0x2                 | 0001e514: 94 94 02              shl b32 $r4 $r9 0x2
+0001e50f: bc af b0              add b32 $r11 $r10 $r15              | 0001e517: bc af b0              add b32 $r11 $r10 $r15
+0001e512: b2 6a                 mov b32 $r10 $r6                    | 0001e51a: b2 6a                 mov b32 $r10 $r6
+0001e514: 7e 0d 21 00           lcall 0x210d                        | 0001e51c: 7e 0d 21 00           lcall 0x210d
+0001e518: 33 a0 00 0a           bra b8 $r10 0x0 e 0x1e522           | 0001e520: 33 a0 00 0a           bra b8 $r10 0x0 e 0x1e52a
+0001e51c: f8 02               B exit                                | 0001e524: f8 02               B exit
+0001e51e: 3e 61 e5 01           lbra 0x1e561                        | 0001e526: 3e 69 e5 01           lbra 0x1e569
+0001e522: 75 60 01            B st b16 D[$r6+0x2] $r0               | 0001e52a: 75 60 01            B st b16 D[$r6+0x2] $r0
+0001e525: 98 1b 02              ld b32 $r11 D[$r1+0x8]              | 0001e52d: 98 1b 02              ld b32 $r11 D[$r1+0x8]
+0001e528: b4 90 0c              ld b32 $r9 D[$sp+0x30]              | 0001e530: b4 90 0c              ld b32 $r9 D[$sp+0x30]
+0001e52b: b2 1a                 mov b32 $r10 $r1                    | 0001e533: b2 1a                 mov b32 $r10 $r1
+0001e52d: b2 6c                 mov b32 $r12 $r6                    | 0001e535: b2 6c                 mov b32 $r12 $r6
+0001e52f: bc b4 b0              add b32 $r11 $r11 $r4               | 0001e537: bc b4 b0              add b32 $r11 $r11 $r4
+0001e532: f9 95                 call $r9                            | 0001e53a: f9 95                 call $r9
+0001e534: 33 a4 00 2d           bra b8 $r10 0x0 ne 0x1e561          | 0001e53c: 33 a4 00 2d           bra b8 $r10 0x0 ne 0x1e569
+
+ rail_setup
+000391af: f9 02                 mpush $r0                           | 000391c5: f9 02                 mpush $r0
+000391b1: 89 98 22 00           mov $r9 0x2298                      | 000391c7: 89 98 22 00           mov $r9 0x2298
+000391b5: f4 30 e4              add $sp -0x1c                       | 000391cb: f4 30 e4              add $sp -0x1c
+000391b8: b2 ac                 mov b32 $r12 $r10                   | 000391ce: b2 ac                 mov b32 $r12 $r10
+000391ba: 58 90 04              ld b16 $r0 D[$r9+0x8]               | 000391d0: 58 90 04              ld b16 $r0 D[$r9+0x8]
+000391bd: 49 1e 00              mov $r9 0x1e                        | 000391d3: 49 1e 00              mov $r9 0x1e
+000391c0: f1 93 00 00           sethi $r9 0x0                       | 000391d6: f1 93 00 00           sethi $r9 0x0
+000391c4: 30 91 0c              st b8 D[$sp+0xc] $r9                | 000391da: 30 91 0c              st b8 D[$sp+0xc] $r9
+000391c7: 89 38 91 03           mov $r9 0x39138                     | 000391dd: 89 4e 91 03           mov $r9 0x3914e
+000391cb: b0 91 00              st b32 D[$sp] $r9                   | 000391e1: b0 91 00              st b32 D[$sp] $r9
+000391ce: bd 94                 clear b32 $r9                       | 000391e4: bd 94                 clear b32 $r9
+000391d0: b0 91 06              st b32 D[$sp+0x18] $r9              | 000391e6: b0 91 06              st b32 D[$sp+0x18] $r9
+000391d3: b0 91 04              st b32 D[$sp+0x10] $r9              | 000391e9: b0 91 04              st b32 D[$sp+0x10] $r9
+000391d6: b0 91 05              st b32 D[$sp+0x14] $r9              | 000391ec: b0 91 05              st b32 D[$sp+0x14] $r9
+000391d9: 09 50                 mov $r9 0x50                        | 000391ef: 09 50                 mov $r9 0x50
+000391db: b0 91 01              st b32 D[$sp+0x4] $r9               | 000391f1: b0 91 01              st b32 D[$sp+0x4] $r9
+000391de: 89 a0 18 19           mov $r9 0x1918a0                    | 000391f4: 89 a0 18 19           mov $r9 0x1918a0
+000391e2: 8a 9c 22 00           mov $r10 0x229c                     | 000391f8: 8a 9c 22 00           mov $r10 0x229c
+000391e6: b0 91 02              st b32 D[$sp+0x8] $r9               | 000391fc: b0 91 02              st b32 D[$sp+0x8] $r9
+000391e9: 0b 01                 mov $r11 0x1                        | 000391ff: 0b 01                 mov $r11 0x1
+000391eb: 8d 6e 91 03           mov $r13 0x3916e                    | 00039201: 8d 84 91 03           mov $r13 0x39184
+000391ef: 0e 20                 mov $r14 0x20                       | 00039205: 0e 20                 mov $r14 0x20
+
+ device_type
+00039212: 3f c9                 ld b8 $r9 D[$r12]                   | 00039228: 3f c9                 ld b8 $r9 D[$r12]
+00039214: 0f 01                 mov $r15 0x1                        | 0003922a: 0f 01                 mov $r15 0x1
+00039216: 33 94 03 12           bra b8 $r9 0x3 ne 0x39228           | 0003922c: 33 94 03 12           bra b8 $r9 0x3 ne 0x3923e
+0003921a: b2 cd                 mov b32 $r13 $r12                   | 00039230: b2 cd                 mov b32 $r13 $r12
+0003921c: 0c 28                 mov $r12 0x28                       | 00039232: 0c 28                 mov $r12 0x28
+0003921e: 7e ba 92 03           lcall 0x392ba                       | 00039234: 7e d0 92 03           lcall 0x392d0
+00039222: 32 af                 mov b8 $r15 $r10                    | 00039238: 32 af                 mov b8 $r15 $r10
+00039224: 33 a0 00 06           bra b8 $r10 0x0 e 0x3922a           | 0003923a: 33 a0 00 06           bra b8 $r10 0x0 e 0x39240
+00039228: f8 02               B exit                                | 0003923e: f8 02               B exit
+
+ device_setup
+00039278: f4 30 e4              add $sp -0x1c                       | 0003928e: f4 30 e4              add $sp -0x1c
+0003927b: b2 ac                 mov b32 $r12 $r10                   | 00039291: b2 ac                 mov b32 $r12 $r10
+0003927d: 49 1e 00              mov $r9 0x1e                        | 00039293: 49 1e 00              mov $r9 0x1e
+00039280: f1 93 00 00           sethi $r9 0x0                       | 00039296: f1 93 00 00           sethi $r9 0x0
+00039284: 30 91 0c              st b8 D[$sp+0xc] $r9                | 0003929a: 30 91 0c              st b8 D[$sp+0xc] $r9
+00039287: 89 12 92 03           mov $r9 0x39212                     | 0003929d: 89 28 92 03           mov $r9 0x39228
+0003928b: b0 91 00              st b32 D[$sp] $r9                   | 000392a1: b0 91 00              st b32 D[$sp] $r9
+0003928e: bd 94                 clear b32 $r9                       | 000392a4: bd 94                 clear b32 $r9
+00039290: b0 91 06              st b32 D[$sp+0x18] $r9              | 000392a6: b0 91 06              st b32 D[$sp+0x18] $r9
+00039293: b0 91 04              st b32 D[$sp+0x10] $r9              | 000392a9: b0 91 04              st b32 D[$sp+0x10] $r9
+00039296: b0 91 05              st b32 D[$sp+0x14] $r9              | 000392ac: b0 91 05              st b32 D[$sp+0x14] $r9
+00039299: 09 40                 mov $r9 0x40                        | 000392af: 09 40                 mov $r9 0x40
+0003929b: b0 91 01              st b32 D[$sp+0x4] $r9               | 000392b1: b0 91 01              st b32 D[$sp+0x4] $r9
+0003929e: 89 80 0c 19           mov $r9 0x190c80                    | 000392b4: 89 80 0c 19           mov $r9 0x190c80
+000392a2: 8a bc 22 00           mov $r10 0x22bc                     | 000392b8: 8a bc 22 00           mov $r10 0x22bc
+000392a6: b0 91 02              st b32 D[$sp+0x8] $r9               | 000392bc: b0 91 02              st b32 D[$sp+0x8] $r9
+000392a9: 0b 01                 mov $r11 0x1                        | 000392bf: 0b 01                 mov $r11 0x1
+000392ab: 8d f8 e6 01           mov $r13 0x1e6f8                    | 000392c1: 8d 00 e7 01           mov $r13 0x1e700
+000392af: 0e 10                 mov $r14 0x10                       | 000392c5: 0e 10                 mov $r14 0x10
+000392b1: 7e fb e1 01           lcall 0x1e1fb                       | 000392c7: 7e 03 e2 01           lcall 0x1e203
+
+ fll_setup
+0003a227: 49 1e 00              mov $r9 0x1e                        | 0003a23d: 49 1e 00              mov $r9 0x1e
+0003a22a: f1 93 00 00           sethi $r9 0x0                       | 0003a240: f1 93 00 00           sethi $r9 0x0
+0003a22e: 98 0a 07              ld b32 $r10 D[$r0+0x1c]             | 0003a244: 98 0a 07              ld b32 $r10 D[$r0+0x1c]
+0003a231: 30 91 0c              st b8 D[$sp+0xc] $r9                | 0003a247: 30 91 0c              st b8 D[$sp+0xc] $r9
+0003a234: 89 6d 6e 02           mov $r9 0x26e6d                     | 0003a24a: 89 83 6e 02           mov $r9 0x26e83
+0003a238: b0 91 00              st b32 D[$sp] $r9                   | 0003a24e: b0 91 00              st b32 D[$sp] $r9
+0003a23b: bd 94                 clear b32 $r9                       | 0003a251: bd 94                 clear b32 $r9
+0003a23d: b0 91 06              st b32 D[$sp+0x18] $r9              | 0003a253: b0 91 06              st b32 D[$sp+0x18] $r9
+0003a240: b0 91 04              st b32 D[$sp+0x10] $r9              | 0003a256: b0 91 04              st b32 D[$sp+0x10] $r9
+0003a243: b0 91 05              st b32 D[$sp+0x14] $r9              | 0003a259: b0 91 05              st b32 D[$sp+0x14] $r9
+0003a246: 09 30                 mov $r9 0x30                        | 0003a25c: 09 30                 mov $r9 0x30
+0003a248: b0 91 01              st b32 D[$sp+0x4] $r9               | 0003a25e: b0 91 01              st b32 D[$sp+0x4] $r9
+0003a24b: 89 00 c3 06           mov $r9 0x6c300                     | 0003a261: 89 00 c3 06           mov $r9 0x6c300
+0003a24f: b2 2c                 mov b32 $r12 $r2                    | 0003a265: b2 2c                 mov b32 $r12 $r2
+0003a251: b0 91 02              st b32 D[$sp+0x8] $r9               | 0003a267: b0 91 02              st b32 D[$sp+0x8] $r9
+0003a254: 0b 01                 mov $r11 0x1                        | 0003a26a: 0b 01                 mov $r11 0x1
+0003a256: 8d d9 6c 02           mov $r13 0x26cd9                    | 0003a26c: 8d ef 6c 02           mov $r13 0x26cef
+0003a25a: 0e 20                 mov $r14 0x20                       | 0003a270: 0e 20                 mov $r14 0x20
+0003a25c: 7e fb e1 01           lcall 0x1e1fb                       | 0003a272: 7e 03 e2 01           lcall 0x1e203
+
+ vf_setup
+0003a578: 89 78 9b 03           mov $r9 0x39b78                     | 0003a58e: 89 8e 9b 03           mov $r9 0x39b8e
+0003a57c: b0 91 00              st b32 D[$sp] $r9                   | 0003a592: b0 91 00              st b32 D[$sp] $r9
+0003a57f: 89 b0 68 07           mov $r9 0x768b0                     | 0003a595: 89 b0 68 07           mov $r9 0x768b0
+0003a583: bd 14                 clear b32 $r1                       | 0003a599: bd 14                 clear b32 $r1
+0003a585: 04 20                 mov $r4 0x20                        | 0003a59b: 04 20                 mov $r4 0x20
+0003a587: b0 11 04              st b32 D[$sp+0x10] $r1              | 0003a59d: b0 11 04              st b32 D[$sp+0x10] $r1
+0003a58a: b0 11 05              st b32 D[$sp+0x14] $r1              | 0003a5a0: b0 11 05              st b32 D[$sp+0x14] $r1
+0003a58d: b0 11 06              st b32 D[$sp+0x18] $r1              | 0003a5a3: b0 11 06              st b32 D[$sp+0x18] $r1
+0003a590: b0 41 01              st b32 D[$sp+0x4] $r4               | 0003a5a6: b0 41 01              st b32 D[$sp+0x4] $r4
+0003a593: b0 91 02              st b32 D[$sp+0x8] $r9               | 0003a5a9: b0 91 02              st b32 D[$sp+0x8] $r9
+0003a596: 8a 88 1c 00           mov $r10 0x1c88                     | 0003a5ac: 8a 88 1c 00           mov $r10 0x1c88
+0003a59a: 0b 03                 mov $r11 0x3                        | 0003a5b0: 0b 03                 mov $r11 0x3
+0003a59c: b2 3c                 mov b32 $r12 $r3                    | 0003a5b2: b2 3c                 mov b32 $r12 $r3
+0003a59e: 8d b4 9b 03           mov $r13 0x39bb4                    | 0003a5b4: 8d ca 9b 03           mov $r13 0x39bca
+0003a5a2: 4e 10 01              mov $r14 0x110                      | 0003a5b8: 4e 10 01              mov $r14 0x110
+0003a5a5: 7e 45 e3 01           lcall 0x1e345                       | 0003a5bb: 7e 4d e3 01           lcall 0x1e34d
+0003a5a9: 32 a2                 mov b8 $r2 $r10                     | 0003a5bf: 32 a2                 mov b8 $r2 $r10
+0003a5ab: 33 a4 00 67           bra b8 $r10 0x0 ne 0x3a612          | 0003a5c1: 33 a4 00 67           bra b8 $r10 0x0 ne 0x3a628
+0003a5af: 49 20 00              mov $r9 0x20                        | 0003a5c5: 49 20 00              mov $r9 0x20
+0003a5b2: f1 93 00 00           sethi $r9 0x0                       | 0003a5c8: f1 93 00 00           sethi $r9 0x0
+0003a5b6: f0 94 ff              and $r9 0xff                        | 0003a5cc: f0 94 ff              and $r9 0xff
+0003a5b9: f1 95 00 01           or $r9 0x100                        | 0003a5cf: f1 95 00 01           or $r9 0x100
+0003a5bd: fe 40 01              mov $r0 $sp                         | 0003a5d3: fe 40 01              mov $r0 $sp
+0003a5c0: 0b 01                 mov $r11 0x1                        | 0003a5d6: 0b 01                 mov $r11 0x1
+0003a5c2: 90 00 38              add b32 $r0 $r0 0x38                | 0003a5d8: 90 00 38              add b32 $r0 $r0 0x38
+0003a5c5: 3d c4                 clear b8 $r12                       | 0003a5db: 3d c4                 clear b8 $r12
+0003a5c7: 60 09                 st b16 D[$r0] $r9                   | 0003a5dd: 60 09                 st b16 D[$r0] $r9
+0003a5c9: b2 0a                 mov b32 $r10 $r0                    | 0003a5df: b2 0a                 mov b32 $r10 $r0
+0003a5cb: 7e 02 15 00           lcall 0x1502                        | 0003a5e1: 7e 02 15 00           lcall 0x1502
+0003a5cf: 49 20 00              mov $r9 0x20                        | 0003a5e5: 49 20 00              mov $r9 0x20
+0003a5d2: f1 93 00 00           sethi $r9 0x0                       | 0003a5e8: f1 93 00 00           sethi $r9 0x0
+0003a5d6: 30 91 0c              st b8 D[$sp+0xc] $r9                | 0003a5ec: 30 91 0c              st b8 D[$sp+0xc] $r9
+0003a5d9: 89 78 9b 03           mov $r9 0x39b78                     | 0003a5ef: 89 8e 9b 03           mov $r9 0x39b8e
+0003a5dd: b0 91 00              st b32 D[$sp] $r9                   | 0003a5f3: b0 91 00              st b32 D[$sp] $r9
+0003a5e0: 89 c0 69 08           mov $r9 0x869c0                     | 0003a5f6: 89 c0 69 08           mov $r9 0x869c0
+0003a5e4: b2 3c                 mov b32 $r12 $r3                    | 0003a5fa: b2 3c                 mov b32 $r12 $r3
+0003a5e6: 0b 03                 mov $r11 0x3                        | 0003a5fc: 0b 03                 mov $r11 0x3
+0003a5e8: b0 41 01              st b32 D[$sp+0x4] $r4               | 0003a5fe: b0 41 01              st b32 D[$sp+0x4] $r4
+0003a5eb: b0 11 06              st b32 D[$sp+0x18] $r1              | 0003a601: b0 11 06              st b32 D[$sp+0x18] $r1
+0003a5ee: b0 11 04              st b32 D[$sp+0x10] $r1              | 0003a604: b0 11 04              st b32 D[$sp+0x10] $r1
+0003a5f1: b0 11 05              st b32 D[$sp+0x14] $r1              | 0003a607: b0 11 05              st b32 D[$sp+0x14] $r1
+0003a5f4: b0 91 02              st b32 D[$sp+0x8] $r9               | 0003a60a: b0 91 02              st b32 D[$sp+0x8] $r9
+0003a5f7: 8a d8 1c 00           mov $r10 0x1cd8                     | 0003a60d: 8a d8 1c 00           mov $r10 0x1cd8
+0003a5fb: 8d f2 9b 03           mov $r13 0x39bf2                    | 0003a611: 8d 08 9c 03           mov $r13 0x39c08
+0003a5ff: 4e 10 01              mov $r14 0x110                      | 0003a615: 4e 10 01              mov $r14 0x110

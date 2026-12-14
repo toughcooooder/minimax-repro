@@ -1,0 +1,3 @@
+GPU 1 passive /data/wly/minimax-a800-repro/a100/gpu1/20261213-155213-passive
+331 NVML rows, 494 in-window power samples, mean W 275.69 SM range 1365.0 1410.0
+246 paired readings, voltage range mV 875.0 912.5

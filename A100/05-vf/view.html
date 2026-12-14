@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GA100 · 功率预算与 V/F 选档</title><style>
+*{box-sizing:border-box}body{background:#edf3f6;color:#17334b;margin:0;font:15px/1.66 system-ui,"Noto Sans CJK SC",sans-serif}main{background:white;max-width:1160px;margin:auto;padding:30px 44px 60px}header,.row,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.row{justify-content:space-between}header{color:#00756b;font-size:13px;letter-spacing:.07em}h1{font-size:clamp(24px,3.2vw,33px);margin:12px 0 4px;line-height:1.35}p{margin:8px 0 14px}h2{font-size:21px;border-top:1px solid #dae4e9;margin:24px 0 12px;padding-top:15px}strong,b{color:#00746a}.muted,small{color:#526c7f}small{font-size:13px}.metrics,.readout{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:13px;color:#52697a;margin:16px 0}.metrics{padding:13px 0;border-block:1px solid #d7e3e7}.metrics>div{padding-left:15px;border-left:3px solid #95d2c8}.metrics b,.readout b{font-size:23px;display:block;line-height:1.5;font-variant-numeric:tabular-nums}.readout{background:#eef6f5;padding:14px;border-radius:6px;margin:12px 0}.readout b{font-size:19px}.readout div{padding-left:6px}
+button,select{font:inherit;background:white;color:#194058;border:1px solid #bacdd5;border-radius:6px;padding:5px 11px;cursor:pointer}button:hover{background:#ecf5f4}.accent{color:white;background:#04796d;border-color:#04796d}.accent:hover{background:#07655c}#miss{color:#a2431e}
+#slider{width:100%;accent-color:#04796d;margin:11px 0}.table{overflow:auto;max-height:385px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}td,th{padding:6px 11px;text-align:right;border-bottom:1px solid #dbe6e8}th{background:#eff3f6;font-weight:600}#trials th{position:sticky;top:0}th:first-child,td:first-child{text-align:left}.good td{background:#dcf2ee;color:#005f56;font-weight:600}.bad{color:#b94920}.bar{height:10px;display:inline-block;margin-right:8px;border-radius:2px;vertical-align:middle}#caption{font-weight:600}#detail{border-left:3px solid #08796e;background:#f3f8f9;padding:10px 15px;margin-top:12px}article{line-height:1.9}article table{display:block;overflow:auto}pre{padding:12px;background:#f3f6f8;white-space:pre-wrap}code{background:#f2f6f8;overflow-wrap:anywhere}#crumb{color:#34566a;font-weight:600}
+@media(max-width:750px){main{padding:15px 12px}.metrics,.readout{grid-template-columns:1fr 1fr}.metrics b{font-size:19px}.readout b{font-size:16px}button,select{padding:4px 8px}}
+</style><main>
+<header><b>GA100　 /　 PMU 逆向验证</b><span>GPU 0 + GPU 1　·　400 W　·　2026-12-13</span></header>
+<h1>从功率预算到候选频率</h1>
+<p class="muted">Qwen3-32B，BF16，单卡逐次运行。使用真实测量值、温度和运行时 V/F 表离线重算，驱动返回的候选值用于核验。</p>
+<div class="metrics"><div>主实验 · 候选命中<b>1,030 / 1,034</b></div><div>冻结后换输入 · 候选命中<b>1,011 / 1,012</b></div><div>最大选档误差<b>15 MHz</b></div><div>递推上限完全相同<b>2,004 / 2,046</b></div></div>
+<div class="row"><div class="controls"><select id="run" aria-label="实验"><option value="holdout">换输入 · 16 × 2048</option><option value="main">主实验 · 8 × 4096</option></select><select id="gpu" aria-label="显卡"><option value="1">GPU 1</option><option value="0">GPU 0</option></select><button id="demo" class="accent">L55 示例</button><button id="miss">下一处偏差</button></div><div class="controls"><button id="prev">上一状态</button><button id="next">下一状态</button></div></div>
+<input type="range" min="0" id="slider" aria-label="回放状态"><div class="row"><span id="crumb"></span><span id="caption"></span></div>
+<div class="readout" id="reading"></div>
+<div class="row"><b>逐档搜索回放</b><small id="rule"></small></div>
+<div class="table"><table id="trials"><thead><tr><th>试算顺序</th><th>频率 MHz</th><th>查表 mV</th><th>基础项 W</th><th>预测核心功耗 W</th><th>剩余预算 W</th><th>判定</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="detail"></div><p><small>时间取自对齐的 NVML 功率戳。表内顺序是离线算法重建的试算路径，固件快照只返回选定工作点。正数代表预算有余量，负数代表超出。点击“下一处偏差”可遍历全部五个未命中状态。</small></p>
+<article>DOC_HERE</article></main><script>
+const all=DATA_HERE,$=s=>document.getElementById(s),w=x=>(x/1000).toFixed(3);
+const errors=[];for(const [key,a] of Object.entries(all)){for(const x of a)if(x.candidate_MHz!==x.real_candidate_MHz)errors.push([key,x.state]);}
+let key='holdout1',ix=440;
+function draw(tag,i){
+ key=tag;const data=all[tag];ix=Math.max(0,Math.min(+i,data.length-1));const r=data[ix];$('gpu').value=tag.slice(-1);$('run').value=tag.slice(0,-1);$('slider').max=data.length-1;$('slider').value=ix;
+ $('crumb').textContent='状态 #'+ix+' / '+(data.length-1)+'　'+r.sample_ms.toFixed(3)+' ms　'+(r.layer<0?'层间或准备期':'L'+r.layer)+'　'+r.temp_C.toFixed(2)+' °C';
+ let mismatch=r.candidate_MHz!==r.real_candidate_MHz;
+ $('caption').textContent='重算 '+r.candidate_MHz+' MHz　/　驱动 '+r.real_candidate_MHz+' MHz'+(mismatch?'　相差一档':'　命中');$('caption').style.color=mismatch?'#b2451a':'#00675c';
+ const cell=(a,b,c)=>'<div>'+a+'<b>'+b+'</b>'+c+'</div>';
+ $('reading').innerHTML=cell('整板读数 → 修正预算 (W)',w(r.M_mW)+' → '+w(r.B_mW),'FB 通道 '+w(r.FB_mW)+' W')+cell('核心预算',w(r.core_budget_mW)+' W','测量基础项 '+w(r.base_mW)+' W')+cell('重算 K / 驱动 K',r.K+' / '+r.real_K,'测量 '+r.measured_MHz+' MHz · '+r.measured_mV+' mV')+cell('候选电压 / 驱动候选电压',r.candidate_mV+' / '+r.real_candidate_mV+' mV','V/F 表提前 '+r.vf_age_ms.toFixed(1)+' ms 读取');
+ $('rule').textContent='共试算 '+r.path.length+' 档 · 15 MHz 步进';
+ $('tb').innerHTML=r.path.map(([f,v,b,p],j)=>{const m=r.core_budget_mW-p,ok=f==r.candidate_MHz;return '<tr class="'+(ok?'good':'')+'"><td>'+(j+1)+'</td><td>'+f+'</td><td>'+v+'</td><td>'+w(b)+'</td><td><span class="bar" style="background:'+(m<0?'#dd976b':'#28988c')+';width:'+Math.min(105,p/4400)+'px"></span>'+w(p)+'</td><td class="'+(m<0?'bad':'')+'">'+(m>=0?'+':'')+w(m)+'</td><td>'+(ok?'选中':m<0?'超预算':'继续上探')+'</td></tr>'}).join('');
+ $('trials').parentElement.scrollTop=0;
+ $('detail').innerHTML='递推频率上限 <b>'+r.estimated_recursive+' MHz</b>　驱动上限 <b>'+r.real_limit_MHz+' MHz</b>　10 ms 后 GPC 实测 <b>'+(r.GPC_plus10==null?'无样本':r.GPC_plus10.toFixed(2)+' MHz')+'</b>'+(r.gap_before>1?'　缺少中间状态，递推未补帧。':'');
+}
+$('next').onclick=()=>draw(key,ix+1);$('prev').onclick=()=>draw(key,ix-1);$('demo').onclick=()=>draw('holdout1',440);$('gpu').onchange=$('run').onchange=()=>draw($('run').value+$('gpu').value,ix);
+$('slider').oninput=e=>draw(key,e.target.value);
+$('miss').onclick=()=>{let j=errors.findIndex(([t,i])=>t===key&&i===ix);draw(...errors[(j+1)%errors.length])};draw(key,ix);
+</script></html>

@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-32B",
+  "torch": "2.7.1+cu126",
+  "params": 32762123264,
+  "dtype": "bf16",
+  "attention": "SDPA flash GQA",
+  "B": 8,
+  "L": 4096,
+  "total": 32768,
+  "start_mono": 435608512365595,
+  "end_mono": 435619366781261,
+  "gpu_ms": 10854.34765625,
+  "host_ms": 10854.415666,
+  "peak_GiB": 74.9719033241272,
+  "kv_layers": 64,
+  "kv_len": 4096,
+  "first_ids": [
+    63431,
+    63431,
+    63431,
+    63431,
+    63431,
+    63431,
+    63431,
+    63431
+  ],
+  "forward_calls_measured": 1,
+  "decode_forwards": 0
+}

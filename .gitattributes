@@ -3,3 +3,4 @@
 *.asm -text
 *.plan -text
 *.json -text
+/A100/** -text

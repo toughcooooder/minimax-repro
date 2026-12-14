@@ -1,0 +1,7 @@
+/lib/firmware/nvidia/550.90.07/gsp_tu10x.bin 945600ec1bc9e38819f5d15258570a5f7270ae4e6335a03cc894d6d14328a886
+module /lib/modules/5.10.134-17.2.al8.x86_64/kernel/drivers/video/nvidia.ko 6857dc6ae1548624d015a2253add8edeeebe63b494df40499f2ad7da39bb4c49
+ucode_desc archive 0x4176778 record 0x42d46f0 decoded 1156 b502e21ee4ca711b9c79cdb58de7a0667c3bdb1320967c3b3160fa634f1039ba exact compressed match in module 0x1926020
+ucode_image archive 0x4176778 record 0x42d4708 decoded 526080 ae567bb86481b925e516154bf8862b74a40800955fb43c3f8d0b2e948e1bc0d1 exact compressed match in module 0x18f8980
+Falcon 58253c1867d05020375a09ed5fd7337359ceb85ba2163d90c7c84e4a57c52de3 104755 rows
+static 0001d059: 7e fb 75 01           lcall 0x175fb
+证据 0001d061: 7e 03 76 01           lcall 0x17603

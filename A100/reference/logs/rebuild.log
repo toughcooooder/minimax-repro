@@ -1,0 +1,24 @@
+GSP SHA256 e088d910e9c5efcc9d24a5a7fbe62cc37e440dfd696ff8541297a3d302f6edea; .fwimage offset 0x40 size 0x17740c8
+Capstone 5.0.7; envydis sha256 f28348d98e90ce096157647be168340b5ba68efb10688759a3e1e024e4d80f78
+fwversion: 550.144.03
+.section_task_rm_elf_rodata_instance VA 0x4014000 file 0x160e040 size 0x160000
+.section_task_rm_elf_data_instance VA 0x4174000 file 0xc6d040 size 0x9a0000
+.section_task_rm_elf_text_instance VA 0x4b14000 file 0x16040 size 0xc44000
+ucode_desc archive 0x417a778 record 0x42e2ff0 VA 0x46d8988 file 0x11d19c8 compressed 0x34f decoded 0x484 SHA256 85260a12c323c3a9b79d01662ebd98c5dbb9a8d3350d791b6d0e2fc7695fc25e
+ucode_image archive 0x417a778 record 0x42e3008 VA 0x46ab2c8 file 0x11a4308 compressed 0x2d6bf decoded 0x80800 SHA256 b930d301eb90a4dc0c47924f21d12f189a9a23aaf85c81bbd4fea8578e93d5bd
+Falcon app base in image 0x100; data base 0x49c00; descriptor timestamp b'Wed Oct 23 10:13:34 2024 '
+GSP assertion strings (virtual addresses)
+04122448 (PMGR_PWR_MONITOR_PWR_CHANNEL_IS_VALID(pGpu, pPmgr, pPolicy->chIdx))
+04122830 (PMGR_PWR_POLICY_RELATIONSHIP_IS_VALID(pGpu, pPmgr, pTgpIface->fbPolicyRelIdx))
+04122880 (pTotalGpu->super.super.super.limitUnit == pFbPolicy->limitUnit)
+041228c8 (PMGR_PWR_POLICY_RELATIONSHIP_IS_VALID(pGpu, pPmgr, pTgpIface->corePolicyRelIdx))
+04122920 (pTotalGpu->super.super.super.limitUnit == pCorePolicy->limitUnit)
+04122968 (pCombined1x->singleRelIdxFirst <= pCombined1x->singleRelIdxLast)
+041229b0 (pCombined1x->super.super.super.limitUnit == pSingle1xPolicy->super.super.limitUnit)
+04122a08 (pSingle1x->ignoreClkDomainIdx != NV2080_CTRL_CLK_CLK_DOMAIN_INDEX_INVALID)
+04122ba8 (pCombined2x->logicalSingleRelIdxFirst <= pCombined2x->logicalSingleRelIdxLast)
+Falcon rows 102784 SHA256 b58cffc262c4ca9d4fd96f73ce66da6987e2e0b3c2a617ee43b2e9a6cc23958f
+GSP-RV64 rows 2385 SHA256 859c50dbacb2f37253b3b73ecc57fc207e08c2fd61746b744523951be85ec1f4
+DMEM rows 558 SHA256 c93b13081eb33432d2838f4ac6d2593ec93d6767ac5ef81d21a27f9a10269016
+Falcon linear listing: unknown instruction lines 44
+434 unique verified addresses

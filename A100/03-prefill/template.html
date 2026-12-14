@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen3-32B · Prefill 降频时间轴</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#153348;font:15px/1.65 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}main{max-width:1220px;margin:auto;padding:26px 40px 64px;background:white}
+header,.row,.controls,#live{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}header{color:#09776f;font-size:13px;letter-spacing:1px}
+h1{font-size:clamp(24px,3vw,34px);margin:12px 0 8px;line-height:1.35}p{margin:8px 0 14px}h2{font-size:21px;margin:26px 0 12px}strong,a{color:#006f67}
+.intro{color:#435f70}.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #d7e3e6;padding:13px 0;margin:16px 0 18px;font-size:13px;color:#4a6477}.stats div{padding-left:15px;border-left:2px solid #b7deda}.stats b{font-size:24px;color:#0b736e;display:block;font-variant-numeric:tabular-nums}
+button,select{font:inherit;border:1px solid #b6cdd4;background:white;color:#153348;cursor:pointer;border-radius:6px;padding:4px 12px}button:hover,select:hover{background:#e8f6f4}#bars{display:flex;height:68px;gap:2px;align-items:flex-end;margin-top:8px;border-bottom:1px solid #bfd0d8}#bars button{border:0;flex:1;min-width:0;padding:0;height:100%;position:relative;border-radius:0}#bars button i{position:absolute;bottom:0;left:0;right:0;background:#28968c;border-radius:2px 2px 0 0}#bars button.up i{background:#9aafbd}#bars button.selected{background:#ffede1}#bars button.selected i{background:#d4541d}small,.muted{color:#597383}#bars button:hover{background:#e4f0f3}.label{font-size:18px;font-weight:600}.layerrow{margin:18px 0 10px}.controls{gap:6px}#layerRead{font-weight:600;color:#125771}.plot{overflow-x:auto}#track{display:block;width:100%;min-width:740px;touch-action:pan-y;cursor:crosshair}#live{font-size:14px;min-height:40px;background:#edf5f5;color:#183f51;padding:8px 14px;gap:6px 18px;font-variant-numeric:tabular-nums}
+#details{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#details button{color:#a13d11;font-size:14px}aside{background:#fff6ea;border-left:3px solid #ce783e;padding:10px 16px;margin:16px 0;color:#674324}
+article{border-top:1px solid #dce5eb;margin-top:22px;line-height:1.85}article h2{border-bottom:1px solid #dae8eb;padding-bottom:6px}table{display:block;overflow:auto;border-collapse:collapse;white-space:nowrap}td,th{padding:7px 14px;border-bottom:1px solid #dfebec}th{background:#eaf4f4}code{font-size:14px;background:#f3f7f8;overflow-wrap:anywhere}
+@media(max-width:760px){main{padding:18px 12px}.stats{grid-template-columns:1fr 1fr;gap:10px}.stats b{font-size:21px}.label{font-size:16px}#bars{gap:1px}}
+</style></head>
+<body><main><header><b>GA100　 /　 GPU 1　 /　 400 W</b><span>2026-12-13　·　Nsight Systems + NVML</span></header>
+<h1>Qwen3-32B 的 Prefill 降频时间轴</h1>
+<p class="intro">8 条独立输入 × 4096 tokens，单卡 BF16。以首个 GPU 内核为零点，从嵌入层到首个 token 选择。未进入 decode。</p>
+<div class="stats"><div>GPU 内核覆盖跨度<b>10.763 s</b></div><div>进入 MLP 后频率降低<b>61 / 64 层</b></div><div>层内降幅中位数<b>62.82 MHz</b></div><div>检出明显降频台阶<b>98 次</b></div></div>
+<div class="row"><span class="label">选择层查看细节</span><small>柱高为频差绝对值 · 绿色下降 · 灰色上升 · 橙色选中</small></div>
+<div id="bars"></div><div class="row muted"><small>L00</small><small>L16</small><small>L32</small><small>L48</small><small>L63</small></div>
+<div class="row layerrow"><div class="controls"><button id="prev">上一层</button><select id="sel" aria-label="层号"></select><button id="next">下一层</button><button id="typical">典型层 L48</button><button id="peak">最大降幅 L55</button></div><span id="layerRead"></span></div>
+<div class="plot"><svg viewBox="0 0 1120 437" id="track" role="img" aria-label="层内时钟、功率、活跃度及电压"></svg></div>
+<div id="live" aria-live="polite"></div>
+<div id="details"></div>
+<small>移动指针或点击降频事件定位。读数取最近样本并显示相对光标的偏移。虚竖线为独立识别的降频时刻。波形只连接相邻读数，不表示同步采样。</small>
+<aside>真实 PMU 内部状态没有直接导出。功率轨上的紫色虚线是把 NVML 功率代入 ROM 参数的实时估算。524 个样本有 501 个触及 412.5 W 计算上界，不能据此反推固件每一轮的实际决策。</aside>
+<article>REPORT_BODY</article>
+</main><script>
+const D=TELEMETRY_DATA;
+const $=id=>document.getElementById(id),fmt=n=>n.toFixed(1),L=i=>'L'+String(i).padStart(2,'0');
+let index=55,x0,x1,X;
+function near(a,t){let l=0,h=a.length-1;while(l<h){let m=(l+h)>>1;if(a[m][0]<t)l=m+1;else h=m}return l>0&&Math.abs(a[l-1][0]-t)<Math.abs(a[l][0]-t)?a[l-1]:a[l]}
+function live(t){
+ const g=near(D.g,t),p=near(D.p,t),n=near(D.n,t),v=near(D.v,t),k=D.k.find(r=>r[0]<=t&&r[1]>t);
+ $('cursor').setAttribute('x1',X(t));$('cursor').setAttribute('x2',X(t));
+ const dt=a=>' ('+(a[0]-t>=0?'+':'')+fmt(a[0]-t)+' ms)';
+ $('live').innerHTML=['<b>'+t.toFixed(2)+' ms</b>',k?k[4]:'内核间隙','GPC '+fmt(g[1])+' MHz',fmt(p[1])+' W'+dt(p),fmt(v[1])+' mV'+dt(v),n[2]&4?'SW Power Cap'+dt(n):'未报功率受限'+dt(n)].map(v=>'<span>'+v+'</span>').join('');
+}
+function draw(i){
+ index=Math.max(0,Math.min(63,i));i=index;$('sel').value=i;
+ [...$('bars').children].forEach((v,k)=>v.classList.toggle('selected',k===i));
+ const r=D.l[i];x0=r[0];x1=r[1];X=t=>110+985*(t-x0)/(x1-x0);
+ $('layerRead').textContent=fmt(r[6])+' → '+fmt(r[7])+' MHz　'+(r[8]>0?'下降 ':'上升 ')+fmt(Math.abs(r[8]))+' MHz';
+ let h='<defs><clipPath id="area"><rect x="110" width="985" y="0" height="410"/></clipPath></defs>';
+ const line=(a,b,c,d,s,w=1,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+s+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+ const text=(x,y,s,c='#405d6d',size=12,anchor='start')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+anchor+'">'+s+'</text>';
+ const rect=(x,y,w,dy,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+dy+'" fill="'+c+'"/>';
+ h+=rect(X(r[2]),30,X(r[3])-X(r[2]),363,'#f2f6fc')+rect(X(r[4]),30,X(r[5])-X(r[4]),363,'#eef8f6');
+ h+=text(12,19,L(i),'#144561',16)+text(X((r[2]+r[3])/2),18,'Self Attention','#376893',14,'middle')+text(X((r[4]+r[5])/2),18,'MLP','#04796f',14,'middle');
+ for(const k of D.k.filter(z=>z[2]==i)){
+  const w=X(k[1])-X(k[0]);h+=rect(X(k[0]),30,w,23,k[3]=='mlp'?'#10847b':k[3]=='self_attn'?'#4175a6':'#9bafba');
+  if(w>48)h+=text(X(k[0])+w/2,46,k[4].replace('_proj','').replace('Flash Attention','Flash'),'white',12,'middle')
+ }
+ const events=D.e.filter(z=>z[2]==i);
+ for(const [a,b] of [[r[3]-10,r[3]],[r[4]+60,r[4]+80]])h+=rect(X(a),74,X(b)-X(a),84,'#f6e7c8');
+ function chart(label,low,high,top,height,arr,idx,c,style='line',dash=''){
+   const Y=n=>top+height*(high-n)/(high-low);
+   if(label){
+     h+=text(7,top+height*.5,label,c,13);
+     for(const y of [low,high])h+=line(110,Y(y),1095,Y(y),'#d4e2e6')+text(102,Y(y)+4,y,'#546d7c',11,'end');
+   }
+   const pts=arr.filter(z=>z[0]>=x0&&z[0]<=x1);
+   if(style!=='dot')h+='<polyline points="'+pts.map(z=>X(z[0])+','+Y(z[idx])).join(' ')+'" stroke="'+c+'" fill="none" stroke-width="1.9" stroke-dasharray="'+dash+'"/>';
+   if(style==='dot'||style==='both')for(const z of pts)h+='<circle cx="'+X(z[0])+'" cy="'+Y(z[idx])+'" r="3.2" fill="white" stroke="'+c+'" stroke-width="1.7"/>';
+ }
+ chart('GPC MHz',1100,1400,74,84,D.g,1,'#007a71');
+ chart('',1100,1400,74,84,D.n,1,'#316dba','dot');
+ h+=text(111,69,'实线 GPC  ·  蓝点 NVML SM  ·  浅黄为两个比较窗口');
+ chart('功率 W',50,500,188,67,D.p,1,'#cb4d1b','both');
+ chart('',50,500,188,67,D.p,2,'#7854ae','line','6 4');
+ h+=line(110,188+67*100/450,1095,188+67*100/450,'#899daa',1,'2 4')+text(111,181,'功率实测  ·  灰线 400 W  ·  紫色虚线为预算估算');
+ chart('电压 mV',700,950,278,48,D.v,1,'#4a699b','both');
+ chart('Tensor %',0,100,350,42,D.g,2,'#478891');
+ for(const e of events)h+=line(X(e[0]),55,X(e[0]),392,'#d9572b',1.3,'4 4');
+ for(let t=Math.ceil(x0/20)*20;t<=x1;t+=20)h+=text(X(t),410,t,'#516579',12,'middle');
+ h+=text(602,431,'距首个 GPU 内核的时间 (ms)','#516579',12,'middle')+'<line id="cursor" x1="0" x2="0" y1="30" y2="392" stroke="#183246" stroke-width="1.3"/>';
+ $('track').innerHTML=h;
+ $('details').replaceChildren();
+ for(const e of events){
+   const b=document.createElement('button');b.textContent=e[0].toFixed(2)+' ms　下降 '+fmt(e[1])+' MHz　距前一功率戳 '+e[3].toFixed(2)+' ms';b.onclick=()=>live(e[0]);$('details').appendChild(b);
+ }
+ if(!events.length)$('details').textContent='本层未检出达到 25 MHz 阈值的台阶。';
+ live(events.length?events[0][0]:r[4]+70)
+}
+D.l.forEach((r,i)=>{const b=document.createElement('button');b.title=L(i)+'　频差 '+fmt(r[8])+' MHz';b.setAttribute('aria-label',b.title);b.className=r[8]<0?'up':'';b.innerHTML='<i style="height:'+Math.max(3,Math.abs(r[8])*.79)+'%"></i>';b.onclick=()=>draw(i);$('bars').appendChild(b);$('sel').add(new Option(L(i),i))});
+$('sel').onchange=e=>draw(+e.target.value);$('prev').onclick=()=>draw(index-1);$('next').onclick=()=>draw(index+1);$('peak').onclick=()=>draw(55);$('typical').onclick=()=>draw(48);
+$('track').onpointermove=$('track').onpointerdown=e=>{const q=$('track').getBoundingClientRect();let x=((e.clientX-q.left)*1120/q.width-110)/985;live(x0+(x1-x0)*Math.max(0,Math.min(1,x)))};
+draw(55);
+</script></body></html>

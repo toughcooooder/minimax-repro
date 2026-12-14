@@ -1,0 +1,14 @@
+Driver Version                            : 550.90.07
+GPU 00000000:00:09.0
+    Product Name                          : NVIDIA A100-SXM4-80GB
+    VBIOS Version                         : 92.00.45.00.05
+        Bus Id                            : 00000000:00:09.0
+        GPU Current Temp                  : 30 C
+        Current Power Limit               : 400.00 W
+        Default Power Limit               : 400.00 W
+        Min Power Limit                   : 100.00 W
+        Max Power Limit                   : 400.00 W
+        Current Power Limit               : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A

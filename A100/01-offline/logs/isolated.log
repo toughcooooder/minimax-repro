@@ -1,0 +1,37 @@
+isolated /dev, no GPU device, private network namespace
+18 x86 functions identical in pinned object and kernel module (unrelocated bytes)
+sdiv 0x1f5e 0x1f5e 23 65 65 0 0 0 0
+mul32 0x1fda 0x1fda 9 26 26 0 0 0 0
+history_init 0x14f19 0x14f21 32 91 89 6 6 0 0
+period 0x15210 0x15218 14 42 42 1 1 0 0
+ticks 0x1538a 0x15392 9 26 26 0 0 0 0
+rail_init 0x155b4 0x155bc 102 302 293 24 24 0 0
+gain_init 0x156e2 0x156ea 85 249 241 16 16 0 0
+history_budget 0x175fb 0x17603 66 185 184 7 7 0 0
+gain_use 0x182cb 0x182d3 28 88 87 5 5 0 0
+policy_setup 0x1d98c 0x1d994 16 49 44 3 1 2 0
+relation_setup 0x1da08 0x1da10 19 58 53 3 1 2 0
+group_copy 0x1e41c 0x1e424 95 284 275 22 22 0 0
+rail_setup 0x391af 0x391c5 22 66 64 2 0 2 0
+device_type 0x39212 0x39228 9 24 23 3 3 0 0
+device_setup 0x39278 0x3928e 20 61 56 3 1 2 0
+fll_setup 0x3a227 0x3a23d 19 57 53 3 1 2 0
+vf_setup 0x3a578 0x3a58e 45 138 132 6 2 4 0
+both listings agree with formula on 640 synthetic budget and gain steps each
+test_disabled (test_board.Test.test_disabled) ... ok
+test_ifr (test_board.Test.test_ifr) ... ok
+test_invalid (test_board.Test.test_invalid) ... ok
+test_multiplier (test_board.Test.test_multiplier) ... ok
+test_npde (test_board.Test.test_npde) ... ok
+test_pairs (test_board.Test.test_pairs) ... ok
+test_versions (test_board.Test.test_versions) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
+lite R across 12 settings 0.8843886214749355 0.8969004576324391
+{'clock_offset_range_ns': 14, 'launch_device_offset_span_ms': np.float64(0.427725), 'buffer_poll_after': 96, 'sample_dt_ms': np.float64(20.128), 'step_dt_ms': np.float64(0.500736)} {'equal_phase_R': 0.8911222059614835, 'rotation_null_q99': 0.3014428798387154, 'rotation_tail_fraction': 4.999750012499375e-05, 'fixed20_R': 0.12155338716303002, 'fixed_median_R': 0.1306895093427254}
+probe R across 12 settings 0.7062093634034953 0.8568003312396728
+{'clock_offset_range_ns': 14, 'launch_device_offset_span_ms': np.float64(0.731668), 'buffer_poll_after': 87, 'sample_dt_ms': np.float64(20.165), 'step_dt_ms': np.float64(0.500736)} {'equal_phase_R': 0.7561747854146863, 'rotation_null_q99': 0.31210670170390076, 'rotation_tail_fraction': 4.999750012499375e-05, 'fixed20_R': 0.058271740346126144, 'fixed_median_R': 0.07426394628550743}
+All offline checks passed

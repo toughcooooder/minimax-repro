@@ -23,3 +23,14 @@ models/
 /tools/work/rxref
 *.local.json
 *.rom
+
+# Published numerical records and redacted validation logs.
+!/A100/01-offline/logs/isolated.log
+!/A100/02-gemm/freeze.log
+!/A100/02-gemm/rom/power-table.bin
+!/A100/02-gemm/rom/vdt-table.bin
+!/A100/03-prefill/validation.log
+!/A100/04-pmu/gpu[01]/info.bin
+!/A100/05-vf/gpu[01]/models.bin
+!/A100/05-vf/gpu[01]/variables.bin
+!/A100/reference/logs/*.log

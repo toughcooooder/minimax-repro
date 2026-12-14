@@ -1,0 +1,477 @@
+{
+  "sha256": "defcb1a385ae1a52f2de6251bcaff7a3cd4da4a3b16b83d8215f72792ededd9b",
+  "kind": "rom",
+  "result": {
+    "source": "ROM defaults only",
+    "images": [
+      {
+        "offset": 24064,
+        "end": 49152,
+        "metadata_end": 24228,
+        "type": 0,
+        "vendor": "0x10de",
+        "device": "0x20b2",
+        "checksum8": 0
+      },
+      {
+        "offset": 49152,
+        "end": 50688,
+        "metadata_end": 49492,
+        "type": 224,
+        "vendor": "0x10de",
+        "device": "0x2080",
+        "checksum8": 0
+      },
+      {
+        "offset": 50688,
+        "end": 291328,
+        "metadata_end": 51028,
+        "type": 224,
+        "vendor": "0x10de",
+        "device": "0x2080",
+        "checksum8": 0
+      }
+    ],
+    "bit_at": "0x5eb0",
+    "p_at": "0x5fda",
+    "bios_version": "92.00.45.00.05",
+    "tables": {
+      "power": {
+        "slot_file_offset": "0x6006",
+        "raw_pointer": "0x3fc25",
+        "file_offset": "0x45a25",
+        "size": 1574,
+        "sha256": "4e4f96e0f89c7d1fa0d1371e2b2b1dde25f1489121e96046e3448588da067250",
+        "decoded": {
+          "version": "0x30",
+          "header": 44,
+          "stride": 66,
+          "count": 20,
+          "entries": [
+            {
+              "slot": 0,
+              "offset": "0x2c",
+              "raw": "0a0101000000284f4c00284f4c0000080010010000ffffff00000000000000000000c000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 10,
+              "channel": 1,
+              "unit": 0,
+              "integral_flag": false,
+              "past_sample_count": 0,
+              "next_sample_count": 0,
+              "ratio_min_raw": 0,
+              "ratio_max_raw": 0,
+              "ratio_min": 0.0,
+              "ratio_max": 0.0,
+              "sample_mult_raw": 1,
+              "input_filter": 0,
+              "filter_param_raw": 0,
+              "pmu_type_candidate": "0x0b",
+              "search_flag": 1,
+              "k_window": 1,
+              "up_raw": 2048,
+              "down_raw": 4096,
+              "up": 0.5,
+              "down": 1.0,
+              "file_offset": "0x45a51",
+              "first_rail_pair_raw": [
+                1,
+                0
+              ],
+              "second_rail_pair_raw": [
+                255,
+                255
+              ],
+              "aux_flag_raw": 1
+            },
+            {
+              "slot": 1,
+              "offset": "0x6e",
+              "raw": "04080100000028460f0028460f0000000100000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 4,
+              "channel": 8,
+              "unit": 0,
+              "integral_flag": false,
+              "past_sample_count": 0,
+              "next_sample_count": 0,
+              "ratio_min_raw": 0,
+              "ratio_max_raw": 0,
+              "ratio_min": 0.0,
+              "ratio_max": 0.0,
+              "sample_mult_raw": 1,
+              "input_filter": 0,
+              "filter_param_raw": 0,
+              "file_offset": "0x45a93"
+            },
+            {
+              "slot": 2,
+              "offset": "0xb0",
+              "raw": "0100a0860100801a0600801a06000100000000000000000000000000000000000000022b07000c801001000000000000000000000000000000000000000000000000",
+              "rom_class": 1,
+              "channel": 0,
+              "unit": 0,
+              "integral_flag": true,
+              "past_sample_count": 43,
+              "next_sample_count": 7,
+              "ratio_min_raw": 3072,
+              "ratio_max_raw": 4224,
+              "ratio_min": 0.75,
+              "ratio_max": 1.03125,
+              "sample_mult_raw": 1,
+              "input_filter": 0,
+              "filter_param_raw": 0,
+              "fb_rel": 1,
+              "core_rel": 0,
+              "resolved": {
+                "fb_rel": {
+                  "slot": 1,
+                  "raw_type": 1,
+                  "policy_slot_raw": 1,
+                  "hex": "0101001000000000000000000000"
+                },
+                "core_rel": {
+                  "slot": 0,
+                  "raw_type": 1,
+                  "policy_slot_raw": 0,
+                  "hex": "0100001000000000000000000000"
+                }
+              },
+              "file_offset": "0x45ad5",
+              "host_condition": "550.90.07 common constructor requires nonzero capability byte +0xcc6 for nonzero N"
+            },
+            {
+              "slot": 3,
+              "offset": "0xf2",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45b17"
+            },
+            {
+              "slot": 4,
+              "offset": "0x134",
+              "raw": "0004e803000098ab0200e86e030000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45b59"
+            },
+            {
+              "slot": 5,
+              "offset": "0x176",
+              "raw": "0005e803000098ab0200e86e030000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45b9b"
+            },
+            {
+              "slot": 6,
+              "offset": "0x1b8",
+              "raw": "0006e803000098ab0200e86e030000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45bdd"
+            },
+            {
+              "slot": 7,
+              "offset": "0x1fa",
+              "raw": "0504a0860100c0270900c027090000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 5,
+              "channel": 4,
+              "unit": 0,
+              "integral_flag": false,
+              "past_sample_count": 0,
+              "next_sample_count": 0,
+              "ratio_min_raw": 0,
+              "ratio_max_raw": 0,
+              "ratio_min": 0.0,
+              "ratio_max": 0.0,
+              "sample_mult_raw": 1,
+              "input_filter": 0,
+              "filter_param_raw": 0,
+              "file_offset": "0x45c1f"
+            },
+            {
+              "slot": 8,
+              "offset": "0x23c",
+              "raw": "1009b80200004c4f00008899000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45c61"
+            },
+            {
+              "slot": 9,
+              "offset": "0x27e",
+              "raw": "100fb80200004c4f00008899000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45ca3"
+            },
+            {
+              "slot": 10,
+              "offset": "0x2c0",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45ce5"
+            },
+            {
+              "slot": 11,
+              "offset": "0x302",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45d27"
+            },
+            {
+              "slot": 12,
+              "offset": "0x344",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45d69"
+            },
+            {
+              "slot": 13,
+              "offset": "0x386",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45dab"
+            },
+            {
+              "slot": 14,
+              "offset": "0x3c8",
+              "raw": "100ce803000040420f0040420f0000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45ded"
+            },
+            {
+              "slot": 15,
+              "offset": "0x40a",
+              "raw": "0a0101000000284f4c00284f4c0000080010010000ffffff00000000000000000000c100000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 10,
+              "channel": 1,
+              "unit": 0,
+              "integral_flag": false,
+              "past_sample_count": 0,
+              "next_sample_count": 0,
+              "ratio_min_raw": 0,
+              "ratio_max_raw": 0,
+              "ratio_min": 0.0,
+              "ratio_max": 0.0,
+              "sample_mult_raw": 1,
+              "input_filter": 0,
+              "filter_param_raw": 0,
+              "pmu_type_candidate": "0x0b",
+              "search_flag": 1,
+              "k_window": 1,
+              "up_raw": 2048,
+              "down_raw": 4096,
+              "up": 0.5,
+              "down": 1.0,
+              "file_offset": "0x45e2f",
+              "first_rail_pair_raw": [
+                1,
+                0
+              ],
+              "second_rail_pair_raw": [
+                255,
+                255
+              ],
+              "aux_flag_raw": 1
+            },
+            {
+              "slot": 16,
+              "offset": "0x44c",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45e71"
+            },
+            {
+              "slot": 17,
+              "offset": "0x48e",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45eb3"
+            },
+            {
+              "slot": 18,
+              "offset": "0x4d0",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45ef5"
+            },
+            {
+              "slot": 19,
+              "offset": "0x512",
+              "raw": "000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000",
+              "rom_class": 0,
+              "skipped": true,
+              "file_offset": "0x45f37"
+            }
+          ],
+          "base_period_raw": 20,
+          "relationships": [
+            {
+              "slot": 0,
+              "raw_type": 1,
+              "policy_slot_raw": 0,
+              "hex": "0100001000000000000000000000"
+            },
+            {
+              "slot": 1,
+              "raw_type": 1,
+              "policy_slot_raw": 1,
+              "hex": "0101001000000000000000000000"
+            },
+            {
+              "slot": 2,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 3,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 4,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 5,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 6,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 7,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 8,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 9,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 10,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 11,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 12,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 13,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            },
+            {
+              "slot": 14,
+              "raw_type": 0,
+              "policy_slot_raw": 255,
+              "hex": "00ff000000000000000000000000"
+            }
+          ],
+          "tgp_slot_raw": 2
+        }
+      },
+      "vdt": {
+        "slot_file_offset": "0x6046",
+        "raw_pointer": "0xd09",
+        "file_offset": "0x6b09",
+        "size": 100,
+        "sha256": "b0f42681844b2244b68006e8abcd8bde60d293531d3fb1ba6ad9b3a1f81a12fc",
+        "decoded": {
+          "version": "0x10",
+          "header": 4,
+          "stride": 24,
+          "count": 4,
+          "entries": [
+            {
+              "slot": 0,
+              "offset": "0x4",
+              "raw": "02008000b84c0affe093040020d61300e093040140420f00",
+              "type_raw": 2,
+              "domain": 0,
+              "settle_raw": 128,
+              "min_uv_raw": 300000,
+              "max_uv_raw": 1300000,
+              "operation": 0,
+              "base_low24": 300000,
+              "scale_low24": 1000000,
+              "step_field": 1,
+              "file_offset": "0x6b0d"
+            },
+            {
+              "slot": 1,
+              "offset": "0x1c",
+              "raw": "02008000b84c0affe093040320d61300e093040140420f00",
+              "type_raw": 2,
+              "domain": 0,
+              "settle_raw": 128,
+              "min_uv_raw": 300000,
+              "max_uv_raw": 1300000,
+              "operation": 3,
+              "base_low24": 300000,
+              "scale_low24": 1000000,
+              "step_field": 1,
+              "file_offset": "0x6b25"
+            },
+            {
+              "slot": 2,
+              "offset": "0x34",
+              "raw": "00000000000000ff00000000000000000000000100000000",
+              "type_raw": 0,
+              "domain": 0,
+              "settle_raw": 0,
+              "file_offset": "0x6b3d"
+            },
+            {
+              "slot": 3,
+              "offset": "0x4c",
+              "raw": "00000000000000ff00000000000000000000000100000000",
+              "type_raw": 0,
+              "domain": 0,
+              "settle_raw": 0,
+              "file_offset": "0x6b55"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
