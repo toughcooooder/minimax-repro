@@ -1,0 +1,25 @@
+{
+  "model_path": "/data/wly/models/Qwen3-30B-A3B",
+  "tp_size": 2,
+  "dtype": "bfloat16",
+  "kv_cache_dtype": "fp8_e5m2",
+  "attention_backend": "triton",
+  "sampling_backend": "pytorch",
+  "mem_fraction_static": 0.85,
+  "context_length": 9216,
+  "chunked_prefill_size": 69632,
+  "max_prefill_tokens": 69632,
+  "max_total_tokens": 75776,
+  "max_running_requests": 32,
+  "cuda_graph_bs": [
+    1,
+    8,
+    32
+  ],
+  "disable_overlap_schedule": true,
+  "disable_radix_cache": true,
+  "random_seed": 123,
+  "skip_tokenizer_init": true,
+  "port": 32751,
+  "log_level": "warning"
+}

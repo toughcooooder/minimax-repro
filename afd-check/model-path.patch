@@ -1,0 +1,20 @@
+--- ../minimax-repro/model.py	2026-12-13 11:40:09.824653687 +0800
++++ model.py	2026-12-13 11:40:49.702145463 +0800
+@@ -15,7 +15,7 @@
+ 
+ 
+ def load(kind, n=0):
+-    base = Path("/models") / kind
++    base = Path("./models") / kind
+     cfg = json.loads((base / "config.json").read_text())
+     c = NS(**cfg)
+     c.n = n or c.num_hidden_layers
+@@ -83,7 +83,7 @@
+ 
+ 
+ def tokens(kind, B, L):
+-    tok = Tokenizer.from_file("/models/" + kind + "/tokenizer.json")
++    tok = Tokenizer.from_file("./models/" + kind + "/tokenizer.json")
+     topics = [
+         "gravity",
+         "heat diffusion",

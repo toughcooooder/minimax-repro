@@ -1,0 +1,18 @@
+moe 32 RMS cast early vs late 6 34234 rope bf vs fp 0 27395
+{'kind': 'moe', 'batch': 32, 'path': 'post', 'full_width': 5120, 'o_in': 4096, 'hidden': 2048, 'relative_l2': 0.0029670775402337313, 'max_abs': 0.25, 'status': 'diff', 'raw_errors': 0, 'q_errors': 51852, 'k_errors': 5922, 'v_errors': 0, 'elements': 163840}
+{'kind': 'moe', 'batch': 32, 'path': 'fused', 'full_width': 5120, 'o_in': 4096, 'hidden': 2048, 'relative_l2': 0.0029670775402337313, 'max_abs': 0.25, 'status': 'diff', 'raw_errors': 0, 'q_errors': 51852, 'k_errors': 5922, 'v_errors': 0, 'elements': 163840}
+moe 64 RMS cast early vs late 6 68558 rope bf vs fp 0 54197
+{'kind': 'moe', 'batch': 64, 'path': 'post', 'full_width': 5120, 'o_in': 4096, 'hidden': 2048, 'relative_l2': 0.003205925226211548, 'max_abs': 0.25, 'status': 'diff', 'raw_errors': 0, 'q_errors': 103607, 'k_errors': 11932, 'v_errors': 0, 'elements': 327680}
+{'kind': 'moe', 'batch': 64, 'path': 'fused', 'full_width': 5120, 'o_in': 4096, 'hidden': 2048, 'relative_l2': 0.003205925226211548, 'max_abs': 0.25, 'status': 'diff', 'raw_errors': 0, 'q_errors': 103607, 'k_errors': 11932, 'v_errors': 0, 'elements': 327680}
+moe 128 RMS cast early vs late 12 137148 rope bf vs fp 0 108297
+{'kind': 'moe', 'batch': 128, 'path': 'post', 'full_width': 5120, 'o_in': 4096, 'hidden': 2048, 'relative_l2': 0.0032180631533265114, 'max_abs': 0.25, 'status': 'diff', 'raw_errors': 0, 'q_errors': 207022, 'k_errors': 23999, 'v_errors': 0, 'elements': 655360}
+{'kind': 'moe', 'batch': 128, 'path': 'fused', 'full_width': 5120, 'o_in': 4096, 'hidden': 2048, 'status': 'no_schedule'}
+dense 32 RMS cast early vs late 18 67501 rope bf vs fp 0 52182
+{'kind': 'dense', 'batch': 32, 'path': 'post', 'full_width': 10240, 'o_in': 8192, 'hidden': 5120, 'relative_l2': 0.002618771744892001, 'max_abs': 0.5, 'status': 'diff', 'raw_errors': 0, 'q_errors': 101264, 'k_errors': 12825, 'v_errors': 0, 'elements': 327680}
+{'kind': 'dense', 'batch': 32, 'path': 'fused', 'full_width': 10240, 'o_in': 8192, 'hidden': 5120, 'relative_l2': 0.0029038649518042803, 'max_abs': 0.5, 'status': 'diff', 'raw_errors': 87756, 'q_errors': 130584, 'k_errors': 16848, 'v_errors': 10885, 'elements': 327680}
+dense 64 RMS cast early vs late 18 136299 rope bf vs fp 0 104095
+{'kind': 'dense', 'batch': 64, 'path': 'post', 'full_width': 10240, 'o_in': 8192, 'hidden': 5120, 'relative_l2': 0.002695750445127487, 'max_abs': 0.5, 'status': 'diff', 'raw_errors': 0, 'q_errors': 203438, 'k_errors': 25617, 'v_errors': 0, 'elements': 655360}
+{'kind': 'dense', 'batch': 64, 'path': 'fused', 'full_width': 10240, 'o_in': 8192, 'hidden': 5120, 'relative_l2': 0.0026977481320500374, 'max_abs': 0.5, 'status': 'diff', 'raw_errors': 932, 'q_errors': 203667, 'k_errors': 25645, 'v_errors': 156, 'elements': 655360}
+dense 128 RMS cast early vs late 36 272551 rope bf vs fp 0 208080
+{'kind': 'dense', 'batch': 128, 'path': 'post', 'full_width': 10240, 'o_in': 8192, 'hidden': 5120, 'relative_l2': 0.0027295290492475033, 'max_abs': 0.5, 'status': 'diff', 'raw_errors': 0, 'q_errors': 406472, 'k_errors': 51340, 'v_errors': 0, 'elements': 1310720}
+{'kind': 'dense', 'batch': 128, 'path': 'fused', 'full_width': 10240, 'o_in': 8192, 'hidden': 5120, 'status': 'no_schedule'}

@@ -1,0 +1,10 @@
+Namespace(kind='dense', B=128, L=128, tag='local-dense', packed=False, layers=0, steps=24)
+prefill
+DP2 49.808 2570 None 128
+A2F2-bf16-serial 107.652 1189 128 None
+A2F2-bf16 70.767 1809 128 None
+A2F2-i8 70.781 1808 106 None
+A1F1-bf16 62.543 2047 115 None
+A4F4-bf16 133.441 959 112 None
+A4F2-bf16 71.021 1802 112 None
+completed local-dense

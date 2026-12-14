@@ -1,0 +1,16 @@
+{
+  "modes": [
+    "native",
+    "epilogue",
+    "o_fused",
+    "local",
+    "tagged",
+    "reuse"
+  ],
+  "sha256": {
+    "libpage21.so": "7de1709544e7a5eda4262cee8504e0e6210cbef91828d041c49a5a3389aa5bf3",
+    "libtensorcore_opt.so": "0b22cd54553f02625e67ee94be7fb93bf54312c9205239985cd45fbff43f2437",
+    "libtagged.so": "59b81b5ff197d531a3f1a290b39115f621bc59bae25b71b5f3332caefe48a6f4",
+    "plans.json": "5d96c47de7d3cdff0a43bf1eae2d56773ab2d1a64f293d8db9accfc0326d3ea3"
+  }
+}

@@ -1,0 +1,22 @@
+Sun Dec 13 03:00:44 UTC 2026
+index, name, memory.total [MiB], driver_version
+0, NVIDIA A800 80GB PCIe, 81920 MiB, 550.144.03
+1, NVIDIA A800 80GB PCIe, 81920 MiB, 550.144.03
+	[4mGPU0	GPU1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV8	0-27,56-83	0		N/A
+GPU1	NV8	 X 	0-27,56-83	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+sha256:190565f62089a42f23fd76632a0fb4874ec29f3196ddfb726604cad2a6ce2da4
+2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297  ../models/Qwen3-30B-A3B/config.json
+97e295b63283935788fac5e4f8860862a56d4089538cafc93f0431f2ebe483bb  ../models/Qwen3-32B/config.json
+df0d481ec595c55a0ba58426d517390c6214a566ec4ff1c8fc4bbce9f57b3c24  ../models/Qwen3-30B-A3B/model.safetensors.index.json
+bed42c6c55274bc08a1f616bceb3bcb84b3f02cb6584c573bd18c6519291ecd0  ../models/Qwen3-32B/model.safetensors.index.json

@@ -1,0 +1,1 @@
+{"layers": 48, "rank": 1, "local_device": 1, "upstream_collective": "all_reduce then residual RMSNorm", "head_dim": 128}

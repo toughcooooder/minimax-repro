@@ -1,0 +1,10 @@
+Namespace(kind='moe', B=128, L=128, tag='local-moe', packed=False, layers=0, steps=24)
+prefill
+DP2 27.544 4647 None 126
+A2F2-bf16-serial 58.746 2179 128 None
+A2F2-bf16 44.386 2884 128 None
+A2F2-i8 44.432 2881 97 None
+A1F1-bf16 34.757 3683 101 None
+A4F4-bf16 70.29 1821 105 None
+A4F2-bf16 44.48 2878 105 None
+completed local-moe
