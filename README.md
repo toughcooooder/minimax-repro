@@ -1,6 +1,6 @@
 # 双 A100 复现 MiniMax-M4 的投影融合与解码流水线
 
-本分支归档 2026 年 12 月 13 日在两张 A100-SXM4 80 GB 上的 Qwen3 实验，以及截至 12 月 14 日归档请求的[脱敏对话](CONVERSATION.md)。原文见 [MiniMax-M4 技术报告](artifacts/MiniMax_M4_Technical_Report.pdf)。对话中曾讨论的后续联合优化方案尚未在本轮做全模型验证。
+本分支归档 2026 年 12 月 13 日在两张 A100-SXM4 80 GB 上的 Qwen3 实验，以及截至 12 月 14 日分支更名请求的[脱敏对话](CONVERSATION.md)。原文见 [MiniMax-M4 技术报告](artifacts/MiniMax_M4_Technical_Report.pdf)。对话中曾讨论的后续联合优化方案尚未在本轮做全模型验证。
 
 ## 结果索引
 

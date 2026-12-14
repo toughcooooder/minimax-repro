@@ -1,6 +1,6 @@
 # MiniMax 复现实验对话
 
-2026 年 12 月 13 日至 14 日，时间为北京时间。记录截至提出归档请求。账号和密码已移除，附件改为分支内的相对链接。原对话按时间保留，复核中修正的结论请结合[实验索引](README.md)与[O 投影复核](m4-qwen/review/review.md)阅读。
+2026 年 12 月 13 日至 14 日，时间为北京时间。记录截至更新分支名称的请求。账号和密码已移除，附件改为分支内的相对链接。原对话按时间保留，复核中修正的结论请结合[实验索引](README.md)与[O 投影复核](m4-qwen/review/review.md)阅读。
 
 ## 12-13 10:50:49 · 用户
 
@@ -750,3 +750,7 @@ T_{\mathrm{pipeline}}\approx\max(T_A,T_F,T_C)
 你把这个对话和文件和结果上传到gitlab上[https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro) 新建一个分支叫A100复现minimax。
 
 [已移除仓库登录信息。]
+
+## 12-14 10:18:33 · 用户
+
+分支名字还是改成A100复现minimax报告3.3.1吧
