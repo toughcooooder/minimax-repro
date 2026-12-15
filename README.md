@@ -2,7 +2,21 @@
 
 `main` 是实验索引。各分支保存独立的源码、测量记录、报告和复核步骤。模型权重需另行准备。
 
-## MiniMax-M4 报告复现
+## A100 研究导航与原始对话
+
+2026 年 12 月 15 日更新。两张 A100 SXM4 80 GB，NV12 互联。模型实验采用 Qwen3-32B 和 Qwen3-30B-A3B。各对话保留当时的提问、进度和答复，已移除登录信息。后续复核可能修正早期判断，数据以对应实验报告为准。
+
+| 研究方向 | 本机结果 | 原始对话 |
+|---|---|---|
+| [§3.3.1 QKV 与 O 融合](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/m4-qwen/report.md) | [多版投影对照](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/tree/A100复现minimax报告3.3.1) · [O GEMM 通信复核](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/m4-qwen/review/review.md) | [查找 MiniMax 技术报告（12 月 13 日）](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/CONVERSATION.md) |
+| [§3.3.3 Attention–FFN 流水线](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/afd-check/REVIEW.md) | [A100 与 A800 复测数据](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/afd-check/results/verified.csv) | [流水线复测与单卡 QKV 检查](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/CONVERSATION.md) |
+| [流水线叠加 QKV 和 O 融合](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/tree/A100/3.3.3-afd-fusion) | [全模型验证](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.3-afd-fusion/REPORT-SM80.md) · [计时汇总](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.3-afd-fusion/measurements/summary.csv) | [完成 MiniMax 对话遗留的三项任务](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.3-afd-fusion/CONVERSATION.md) |
+| [§3.3.4 降频与跨算子优化](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/tree/A100/3.3.4-power) | [单卡对照](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.4-power/m4-power334/README.md) · [大输入复测](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.4-power/m4-power334-large/README.md) · [双卡 AFD](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.4-power/afd-power334/README.md) | [从单卡到双卡 AFD](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.4-power/CONVERSATION.md) · [MMA 降频与 PMU 调节](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.4-power/observations/CONVERSATION.md) |
+| [功率、电压、频率逆向](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/tree/A100逆向) | [PMU 状态](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100逆向/A100/04-pmu/README.md) · [V/F 选档](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100逆向/A100/05-vf/README.md) · [降频恢复对照](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100/3.3.4-power/observations/README.md) | [在服务器跑通 minimax-repro](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100逆向/对话全文.md) |
+
+**新实验的关键结果**　双卡流水线叠加融合的三个优化组共 147,456 个生成位置与各自基线一致。§3.3.4 双卡实验中，相对同样拆批的分卡串行，32B 解码吞吐提升 51.87%，FFN 卡软件功率限制标志从 0% 升至 98.3% 的采样点。将 AFD 扩展到 prefill 后，32B 整段时间缩短 26.75%。这是流水调度的收益，单独替换 O 投影未复现论文近 6% 的加速。
+
+## MiniMax-M4 早期复现分支
 
 两组实验均使用 Qwen3-32B 和 Qwen3-30B-A3B。章节编号对应 [MiniMax-M4 技术报告](https://ipads.sjtu.edu.cn:1312/LuyangWei/minimax-repro/-/blob/A100复现minimax报告3.3.1/artifacts/MiniMax_M4_Technical_Report.pdf)。
 
