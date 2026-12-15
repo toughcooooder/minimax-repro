@@ -1,7 +1,7 @@
 """Independent Qwen3 BF16 decoder. No HF remote code or downloaded weights."""
 
 from pathlib import Path
-import contextlib, json, math
+import contextlib, json, math, os
 from types import SimpleNamespace as NS
 import torch as t
 from safetensors import safe_open
@@ -12,10 +12,11 @@ import vllm._custom_ops as ops
 import triton, triton.language as tl
 
 D = t.bfloat16
+MODEL_ROOT = Path(os.getenv("AFD_MODELS", "./models" if Path("./models").is_dir() else "/models"))
 
 
 def load(kind, n=0):
-    base = Path("/models") / kind
+    base = MODEL_ROOT / kind
     cfg = json.loads((base / "config.json").read_text())
     c = NS(**cfg)
     c.n = n or c.num_hidden_layers
@@ -83,7 +84,7 @@ def load(kind, n=0):
 
 
 def tokens(kind, B, L):
-    tok = Tokenizer.from_file("/models/" + kind + "/tokenizer.json")
+    tok = Tokenizer.from_file(str(MODEL_ROOT / kind / "tokenizer.json"))
     topics = [
         "gravity",
         "heat diffusion",
@@ -140,8 +141,11 @@ def meta(B, L, dev, prefill=False):
     )
 
 
-def attention(x, a, head, kv, p, c):
-    y = rms(x, a["inp"], c) @ a["qkv"].T
+def project_qkv(x, a, head, kv, p, c, fusion=None):
+    x = rms(x, a["inp"], c)
+    if fusion is not None and fusion.do_qkv:
+        return fusion.qkv(x, a, head, kv, p)
+    y = x @ a["qkv"].T
     q, k, v = y.split((c.q, c.k, c.k), -1)
     q = rms(q.reshape(-1, 128), a["qn"], c).view(-1, c.q)
     k = rms(k.reshape(-1, 128), a["kn"], c).view(-1, c.k)
@@ -150,6 +154,16 @@ def attention(x, a, head, kv, p, c):
     if hasattr(p, "table"):
         K[p.rows, p.positions] = k
         V[p.rows, p.positions] = v
+    else:
+        K[:, -p.q :].copy_(k.view(p.B, p.q, -1))
+        V[:, -p.q :].copy_(v.reshape(p.B, p.q, -1))
+    return q
+
+
+def attention(x, a, head, kv, p, c, fusion=None, buffers=None):
+    q = project_qkv(x, a, head, kv, p, c, fusion)
+    K, V = kv
+    if hasattr(p, "table"):
         y = flash_attn_varlen_func(
             q.view(-1, c.num_attention_heads, 128),
             K.view(-1, 16, c.num_key_value_heads, 128),
@@ -163,8 +177,6 @@ def attention(x, a, head, kv, p, c):
             fa_version=2,
         )
     else:
-        K[:, -p.q :].copy_(k.view(p.B, p.q, -1))
-        V[:, -p.q :].copy_(v.reshape(p.B, p.q, -1))
         y = flash_attn_varlen_func(
             q.view(-1, c.num_attention_heads, 128),
             K.view(-1, c.num_key_value_heads, 128),
@@ -176,7 +188,15 @@ def attention(x, a, head, kv, p, c):
             causal=True,
             fa_version=2,
         )
-    res = x + y.reshape(-1, c.q) @ a["o"].T
+    return project_o(y.reshape(-1, c.q), x, a, c, fusion, buffers)
+
+
+def project_o(y, x, a, c, fusion=None, buffers=None):
+    if fusion is not None and fusion.do_o:
+        if buffers is None:
+            buffers = (t.empty_like(x), t.empty_like(x))
+        return fusion.output(y, x, a, *buffers)
+    res = x + y @ a["o"].T
     return rms(res, a["post"], c), res
 
 

@@ -86,7 +86,7 @@ def local(ids, A, F, h, cache, c, stats=None, rolling=None):
     return fn, out, tok
 
 
-def split(ids, A, F, h, cache, c, m, agg=1, q8=False, serial=False, rolling=None):
+def split(ids, A, F, h, cache, c, m, agg=1, q8=False, serial=False, rolling=None, fusion=None):
     # m attention microbatches, agg adjacent inputs per FFN call; copies on producer-side streams.
     B, L = ids.shape
     assert B % m == 0 and m % agg == 0
@@ -140,9 +140,12 @@ def split(ids, A, F, h, cache, c, m, agg=1, q8=False, serial=False, rolling=None
                         t.add(res[sl], recv[sl], out=x[sl])
                 for k in range(j * agg, (j + 1) * agg):
                     sub = slice(k * b, (k + 1) * b)
-                    yy, rr = attention(x[sub], A[i], h, cache[i, :, sub], p, c)
-                    y[sub].copy_(yy)
-                    res[sub].copy_(rr)
+                    direct = fusion is not None and fusion.do_o
+                    buffers = (y[sub], res[sub]) if direct else None
+                    yy, rr = attention(x[sub], A[i], h, cache[i, :, sub], p, c, fusion, buffers)
+                    if not direct:
+                        y[sub].copy_(yy)
+                        res[sub].copy_(rr)
                     d.wait_stream(a)
                     peer(y[sub], remote[sub], d)
                 f.wait_stream(d)

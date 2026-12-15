@@ -1,0 +1,10 @@
+========= COMPUTE-SANITIZER
+moe 0 16 0 0 0 0 0
+moe 0 32 0 0 0 0 0
+moe 0 64 0 0 0 0 0
+moe 0 128 0 0 0 0 0
+dense 0 16 0 0 0 0 0
+dense 0 32 0 0 0 0 0
+dense 0 64 0 0 0 0 0
+dense 0 128 0 0 0 0 0
+========= ERROR SUMMARY: 0 errors

@@ -1,0 +1,1509 @@
+diff --git a/.gitignore b/.gitignore
+index b84871a..4815b53 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -13,3 +13,7 @@ models/
+ *.pem
+ *.key
+ *.log
++*.so
++*.nsys-rep
++models
++measurements/profiles/*.sqlite
+diff --git a/SM80.md b/SM80.md
+new file mode 100644
+index 0000000..4d24fdc
+--- /dev/null
++++ b/SM80.md
+@@ -0,0 +1,54 @@
++# 双 A100 上的 Qwen3 单卡投影融合
++
++## 运行
++
++以 `A800/3.3.3-attention-ffn-disaggregation` 的 `d8c61d3` 为起点。原始 README、SHA256SUMS 和 results 记录原 A800 实验，当前 A100 数据在 measurements。不要用原提交的校验和检查已改动的文件。
++
++本机工作树使用 `/root/.conda/envs/swe`。CUDA Toolkit 12.4、驱动 550.90.07、PyTorch 2.7.0+cu126、cuBLAS 12.6.4.1、vLLM 0.9.2、Triton 3.3.0、CUTLASS 4.0.0。设备为 A100-SXM4 80 GB 两张，NV12 互联。模型根目录默认查找 ./models 或 /models，可设置 AFD_MODELS 指向含 moe、dense 两个目录的根目录，分别存放 Qwen3-30B-A3B 和 Qwen3-32B。构建需要 nvcc 和 CUTLASS 头文件，其他机器请相应调整 env.sh 和 CUTLASS_INCLUDE。
++
++```bash
++source env.sh
++bash build.sh
++python check.py
++bash memcheck_sm80.sh
++python stages_sm80.py
++bash bench_sm80.sh
++bash confirm_sm80.sh
++python summarize_sm80.py
++python dashboard_sm80.py
++bash trace_sm80.sh
++python profile_summary.py
++```
++
++上述全套命令会更新 measurements 下的实验记录。只验证现有数据可直接运行 `python summarize_sm80.py`，不需要 GPU、模型或 CUDA 依赖。本机再加 `--prior ../afd-check/results` 可同时检查 B128、L128 下的历史原版输出。核对仪表盘前先执行汇总，再运行 `python dashboard_sm80.py`。
++
++只跑小规模连通性测试可用以下命令，结果写入单独目录。
++
++```bash
++python experiment_sm80.py moe --cases 128x128 --layers 2 --steps 6 --dest /tmp/afd-smoke
++```
++
++独立完整实验可运行 `python experiment_sm80.py dense --cases 128x128 --complete 3 --dest measurements/new`。使用 `--modes base qkv` 可以只跑基线和 QKV。每次运行前确保 GPU 有足够显存，避免与其他任务竞争。bench_sm80.sh 通过 nvidia-smi 记录两卡的功率、频率、显存和利用率，采样间隔约 250 ms，含加载与预热，不能直接作为单个内核的能耗。
++
++## 三条路径
++
++- 原版继续执行 engine.split。A2F2 有两个 Attention 微批，每个微批独立送给 FFN。A4F2 有四个 Attention 微批，相邻两批聚合成一次 FFN。两者 FFN 批量均为 B/2，使用原来的两条计算流、两条通信流、事件依赖、双向 BF16 P2P 和跨卡 CUDA Graph。
++- QKV 的一个线程块计算一个完整的 128 维头。CUTLASS 负责 Tensor Core 主循环，片上完成 Q/K 的分头 RMSNorm、NeoX 形式的 RoPE，将 Q 输出并按当前行和动态位置把 K、V 写入 KV。每个微批从自己的 KV 视图起点寻址。输入层 RMSNorm 在 GEMM 前独立执行。对应 model.project_qkv 和 projections.cu 的 qkv_store。
++- O 的一个协作式 CUDA kernel 计算整宽 GEMM，加残差，将保留的 BF16 残差写到 res，完成 post RMSNorm 并直接写入 GPU 0 的 y 发送区。相邻微批切片不重叠。原 P2P 流在计算完成后读取 y 并传至 GPU 1。按可驻留线程块数限制网格，网格同步后按行分工。对需要 split-K 的形状，使用预分配的 BF16 部分和工作区。后处理读取全行残差。这里仍有全局访存与同步成本。
++- base、qkv、o、both 四个开关在实验脚本中选择。常规调用 engine.split 不传 fusion 时保持原版。Attention TP=1，O 不含跨卡归约。实验沿用 §3.3.3 的双卡缩小布局。
++
++## 精度与适用范围
++
++仅适配本机 BF16、SM80、头维 128 和这两组 Qwen3 权重形状。允许投影行数 16、32、64、128、512、2048。解码用前四种，prefill 固定每块 2048 个输入 token，512 行为额外算子测试。预填充的输入长度要能整除 2048，总输入 token 数须为 2048 的整数倍。分页仅支持滚动解码中的连续页表，固定队列同长度，不支持任意物理页置换。每条计算流单独分配 Fusion，跨 CUDA Graph 重播要保留输入、位置元数据和工作区引用。
++
++本机 cuBLAS 根据形状切换累加策略。fusion.py 记录逐形状的切分。双累加器按 32 个 K 元素为一组交错累加，其他形状用连续分区。32B 的 128 行 O 先将前 4096 维的部分和舍入为 BF16，再与后半段 FP32 结果相加。平方和按 vLLM 的 warp 内归约顺序和 warp 间累加顺序计算，归一化与旋转保留相应 BF16 舍入点。更换库版本、架构或矩阵形状需重跑 check.py。
++
++check.py 用两层真实权重和固定种子的 BF16 随机输入检查 Q、整个 K/V 缓冲区（包括未写槽位）、残差和发送内容。解码每行位置独立随机。memcheck_sm80.sh 用 Compute Sanitizer 检查两款模型各四种解码微批下的自定义 kernel。全模型独立检查三轮贪心输出的可重复性，与同调度原版逐 token 对比。贪心 token 相同不代表全层 logits 逐元素一致。
++
++## 计时口径
++
++1. 模型已驻留。GPU 0 按原 prefill 的分块方法计算提示，使用 CUDA Graph，拷贝到有预留容量的 KV。为可重复计时，GPU 0 保留供 prefill 使用的 FFN 权重副本。解码时仅 GPU 1 执行 FFN。原 DP2 对照和 INT8 回传不在本轮比较内。
++2. 延续原 rolling.py 的首步重算提示末 token，生成 24 个 token，无提前终止。包括图重播、KV 写入、全层、全词表投影、贪心选词、通信及依赖等待。完整时间从 GPU 上的提示 ID 就绪至最后一步结束。权重加载、分词、图捕获、请求排队和网络不计入。
++3. 首轮完整计时，另两轮只重置解码状态并复用提示 KV。主测试点额外两轮完整计时，优化组运行顺序反转。summarize_sm80.py 核对复测输出，把主测试点的三轮完整计时和五轮解码分别取中位数。其他负载为一次完整计时和三轮解码。CSV 中正数代表改善，延迟按 1 − 新耗时/原耗时计算，吞吐按 新吞吐/原吞吐 − 1 计算。完整耗时直接由跨段事件计得。
++4. stages_sm80.py 在首层固定长度 128、末位位置 127，单图连续执行十次，预热后取 31 次图耗时的中位数再除以十。QKV 计入输入归一化，O 计入发送区和残差就位。Attention 包括 FA2，不含 P2P。FFN 的 m 指 FFN 调用行数，A4F2 应查两倍 Attention 微批行数。
++5. Nsight Systems 单独记录 B128、L128 的一个解码步。profile_summary.py 统计每张卡在 NVTX 区间内 CUDA kernel 执行区间的并集与两卡的交集，排除复制引擎。节点跟踪会影响延迟，正式性能使用非跟踪运行。
+diff --git a/bench_sm80.sh b/bench_sm80.sh
+new file mode 100755
+index 0000000..a105b52
+--- /dev/null
++++ b/bench_sm80.sh
+@@ -0,0 +1,11 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")"
++source env.sh
++mkdir -p measurements
++nvidia-smi --query-gpu=timestamp,index,power.draw,clocks.sm,memory.used,utilization.gpu --format=csv,nounits -lms 250 > measurements/gpu.csv &
++sampler=$!
++trap 'kill "$sampler" || true' EXIT
++for kind in moe dense; do
++    python -u experiment_sm80.py "$kind" "$@" | tee measurements/"$kind".txt
++done
+diff --git a/build.sh b/build.sh
+new file mode 100755
+index 0000000..0a8a414
+--- /dev/null
++++ b/build.sh
+@@ -0,0 +1,6 @@
++#!/bin/bash
++set -eu
++cd "$(dirname "$0")"
++inc=${CUTLASS_INCLUDE:-/data/wly/envs/sgl/lib/python3.11/site-packages/flashinfer/data/cutlass/include}
++nvcc -std=c++17 -arch=sm_80 -O3 -lineinfo --expt-relaxed-constexpr -I"$inc" --shared -Xcompiler=-fPIC projections.cu -o projections.tmp.so
++mv projections.tmp.so projections.so
+diff --git a/check.py b/check.py
+new file mode 100644
+index 0000000..4cba116
+--- /dev/null
++++ b/check.py
+@@ -0,0 +1,57 @@
++import csv
++from pathlib import Path
++
++from fusion import Fusion
++from model import D, load, meta, ops, rms, t
++
++
++def check(kind):
++    c, A, _F, h = load(kind, 2)
++    for layer, a in enumerate(A):
++        for b in (16, 32, 64, 128, 512, 2048):
++            op = Fusion(c, b, "both")
++            p = meta(b, 17, 0) if b <= 128 else meta(b // 128, 128, 0, True)
++            if b <= 128:
++                p.capacity = 48
++                p.positions.random_(0, 48)
++            kv = t.zeros((2, p.B, getattr(p, "capacity", p.L), c.k), device=0, dtype=D)
++            x = t.randn(b, c.h, device=0, dtype=D)
++            q, k, v = (x @ a["qkv"].T).split((c.q, c.k, c.k), 1)
++            q = rms(q.reshape(-1, 128), a["qn"], c).view(b, -1)
++            k = rms(k.reshape(-1, 128), a["kn"], c).view(b, -1)
++            ops.rotary_embedding(p.positions, q, k, 128, h["rope"], True)
++            ref = t.zeros_like(kv)
++            rows = t.arange(b, device=0) // p.q
++            ref[0, rows, p.positions] = k
++            ref[1, rows, p.positions] = v
++            fq = op.qkv(x, a, h, kv, p)
++            y = t.randn(b, c.q, device=0, dtype=D)
++            r = x + y @ a["o"].T
++            out = rms(r, a["post"], c)
++            send, res = op.output(y, x, a, t.empty_like(x), t.empty_like(x))
++            sample = dict(kind=kind, layer=layer, rows=b)
++            for name, u, z in zip(
++                ["q", "k", "v", "res", "send"], (fq, *kv, res, send), (q, *ref, r, out)
++            ):
++                sample[name] = int((u != z).sum())
++                sample[name + "_l2"] = float((u.float() - z.float()).norm() / z.float().norm())
++            print(kind, layer, b, *(sample[s] for s in ["q", "k", "v", "res", "send"]), flush=True)
++            yield sample
++
++
++if __name__ == "__main__":
++    Path("measurements").mkdir(exist_ok=True)
++    t.manual_seed(2026)
++    bad = []
++    with t.inference_mode(), open("measurements/operators.csv", "w") as f:
++        writer = None
++        for kind in ["moe", "dense"]:
++            for sample in check(kind):
++                if writer is None:
++                    writer = csv.DictWriter(f, fieldnames=list(sample))
++                    writer.writeheader()
++                writer.writerow(sample)
++                if any(sample[s] for s in ("q", "k", "v", "res", "send")):
++                    bad.append(sample)
++    if bad:
++        raise AssertionError(f"Check GEMM schedule, RMS and RoPE rounding: {bad}")
+diff --git a/confirm_sm80.sh b/confirm_sm80.sh
+new file mode 100755
+index 0000000..99a3264
+--- /dev/null
++++ b/confirm_sm80.sh
+@@ -0,0 +1,9 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")"
++source env.sh
++mkdir -p measurements/repeat
++for kind in moe dense; do
++    python -u experiment_sm80.py "$kind" --cases 128x128 --modes base both o qkv \
++        --complete 2 --trials 2 --dest measurements/repeat | tee "measurements/repeat/$kind.txt"
++done
+diff --git a/dashboard_sm80.py b/dashboard_sm80.py
+new file mode 100644
+index 0000000..0a227f2
+--- /dev/null
++++ b/dashboard_sm80.py
+@@ -0,0 +1,56 @@
++"""Build a standalone dashboard from the verified BF16 experiment CSV."""
++
++import csv
++import json
++from pathlib import Path
++
++root = Path("measurements")
++rows = list(csv.DictReader((root / "summary.csv").open()))
++stages = list(csv.DictReader((root / "stages.csv").open()))
++html = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Qwen3 双 A100 投影融合实验</title>
++<style>
++*{box-sizing:border-box}body{font:15px/1.62 system-ui,sans-serif;background:#f3f6f9;color:#183248;margin:0}main{max-width:1100px;margin:32px auto;padding:0 20px}header{color:white;background:#123247;padding:24px 30px;border-radius:16px}h1{font-size:26px;margin:8px 0}h2{font-size:18px;margin:0 0 12px}p{margin:8px 0}.tag{color:#83e2d0;letter-spacing:1.5px;font-size:12px}section,nav{border:1px solid #dae3e9;border-radius:14px;background:white;padding:20px;margin:14px 0;overflow:auto}nav{display:flex;gap:22px;flex-wrap:wrap}label{font-size:13px;font-weight:600}select{margin-left:8px;padding:7px 14px;background:white;border:1px solid #b7c9d3;border-radius:7px;color:#123247}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:10px 11px;border-bottom:1px solid #e5ebef;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#526d80;background:#f5f8fa}.good{color:#00735e}.bad{color:#a74625}small,footer{color:#566e7c;font-size:13px}.key{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px}.pref{background:#2962a0}.dec{background:#16836f}.bar{display:flex;height:20px;overflow:hidden;border-radius:4px}.bars{display:grid;grid-template-columns:84px minmax(180px,1fr) 94px;align-items:center;gap:13px;font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0}.bars span:last-child{text-align:right}strong{font-weight:650}footer{margin:22px 0}
++</style>
++<main><header><div class="tag">MINIMAX M4　/　§3.3.3　·　SM80　·　BF16</div>
++<h1>Qwen3 投影融合与双卡流水线</h1>
++<p>GPU 0 完成注意力和投影，GPU 1 执行 FFN。以同一调度、相同输入的原版为对照。</p></header>
++<nav><label>模型<select id="kind"><option value="moe">Qwen3-30B-A3B</option><option value="dense">Qwen3-32B</option></select></label>
++<label>调度<select id="schedule"><option>A2F2</option><option>A4F2</option></select></label>
++<label>并发 × 输入长度<select id="case"></select></label></nav>
++<section><h2>完整请求耗时　<small>毫秒，越短越好</small></h2>
++<small><i class="key pref"></i>Prefill 及 KV 就位　　 <i class="key dec"></i>同轮 24 步贪心解码</small><div id="bars"></div>
++<div id="table"></div><p id="check"></p>
++<small>表内分别取各项中位数。柱图展示完整耗时居中的一次实测。128 × 128 测了 3 轮完整请求和 5 轮解码，其他负载测了 1 轮完整请求和 3 轮解码。绿色表示相对基线改善，橙色表示回退。小幅差异可能来自运行波动。</small></section>
++<section><h2>首层算子耗时　<small id="desc"></small></h2><div id="stage"></div>
++<small>独立 CUDA Graph 计时，输入长度 128。QKV 包含输入归一化，O 包含残差及发送缓冲区就位。Attention 包含 FA2。分项在不同次运行中测量。</small></section>
++<section><h2>四种负载的端到端延迟降幅</h2><div id="grid"></div>
++<small>降幅 = 1 − 当前耗时 / 原版耗时。负数表示耗时增加。所有配置均使用单卡整宽投影，跨卡传输为 BF16 P2P。</small></section>
++<footer>首步按原仓库逻辑重算提示末 token。计时从 GPU 已有输入 ID 到 24 个输出 token 就绪，包含 KV 拷贝、跨卡通信、全词表投影和选词。排除分词、加载权重、图捕获、排队及网络。</footer></main>
++<script>
++const rows=ROWS, stages=STAGES, $=id=>document.getElementById(id);
++const names={base:'原版',qkv:'仅 QKV',o:'仅 O',both:'联合'};
++const num=x=>(+x).toFixed(1), pct=x=>'<span class="'+(x>0?'good':x<0?'bad':'')+'">'+(x>0?'+':'')+(+x).toFixed(2)+'%</span>';
++const key=r=>r.batch+' × '+r.length;
++const table=(head,data)=>'<table><thead><tr>'+head.map(z=>'<th>'+z+'</th>').join('')+'</tr></thead><tbody>'+data.map(line=>'<tr>'+line.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
++const cases=[...new Set(rows.map(key))];
++$('case').innerHTML=cases.map(x=>'<option>'+x+'</option>').join('');
++function render(){
++ const all=rows.filter(r=>r.kind===$('kind').value&&r.schedule===$('schedule').value), sel=all.filter(r=>key(r)===$('case').value);
++ if(!sel.length)return;
++ const max=Math.max(...sel.map(r=>+r.e2e_ms));
++ $('bars').innerHTML=sel.map(r=>'<div class="bars"><strong>'+names[r.mode]+'</strong><div class="bar"><i class="pref" style="width:'+100*r.e2e_prefill_ms/max+'%"></i><i class="dec" style="width:'+100*(r.e2e_ms-r.e2e_prefill_ms)/max+'%"></i></div><span>'+num(r.e2e_ms)+' ms</span></div>').join('');
++ $('table').innerHTML=table(['方案','Prefill (ms)','解码 (token/s)','吞吐变化','完整 (ms)','延迟降幅'],sel.map(r=>[names[r.mode],num(r.prefill_ms),num(r.decode_tps),pct(r.decode_gain_pct),num(r.e2e_ms),pct(r.e2e_saving_pct)]));
++ $('check').textContent='每个优化组对照 '+sel[0].tokens+' 个生成 token，三个优化组共 '+sel.slice(1).reduce((s,r)=>s+Number(r.exact_tokens),0)+' 个位置与原版一致。';
++ let m=sel[0].batch/Number(sel[0].schedule[1]), st=stages.filter(r=>r.kind===sel[0].kind&&Number(r.m)===m);
++ $('desc').textContent='解码微批 '+m+' 行，单位 μs';
++ let fmt=x=>x?num(x):'—';
++ $('stage').innerHTML=table(['方案','QKV','O','Attention 全段'],st.map(r=>[names[r.mode],fmt(r.qkv_us),fmt(r.o_us),num(r.attention_us)]));
++ $('grid').innerHTML=table(['并发 × 输入','仅 QKV','仅 O','联合'],cases.map(k=>[k,...all.filter(r=>key(r)===k&&r.mode!=='base').map(r=>pct(r.e2e_saving_pct))]));
++}
++document.querySelectorAll('select').forEach(s=>s.onchange=render);render();
++</script></html>"""
++(root / "dashboard.html").write_text(
++    html.replace("ROWS", json.dumps(rows)).replace("STAGES", json.dumps(stages))
++)
+diff --git a/engine.py b/engine.py
+index d0f41da..18ebe67 100644
+--- a/engine.py
++++ b/engine.py
+@@ -86,7 +86,7 @@ def local(ids, A, F, h, cache, c, stats=None, rolling=None):
+     return fn, out, tok
+ 
+ 
+-def split(ids, A, F, h, cache, c, m, agg=1, q8=False, serial=False, rolling=None):
++def split(ids, A, F, h, cache, c, m, agg=1, q8=False, serial=False, rolling=None, fusion=None):
+     # m attention microbatches, agg adjacent inputs per FFN call; copies on producer-side streams.
+     B, L = ids.shape
+     assert B % m == 0 and m % agg == 0
+@@ -140,9 +140,12 @@ def split(ids, A, F, h, cache, c, m, agg=1, q8=False, serial=False, rolling=None
+                         t.add(res[sl], recv[sl], out=x[sl])
+                 for k in range(j * agg, (j + 1) * agg):
+                     sub = slice(k * b, (k + 1) * b)
+-                    yy, rr = attention(x[sub], A[i], h, cache[i, :, sub], p, c)
+-                    y[sub].copy_(yy)
+-                    res[sub].copy_(rr)
++                    direct = fusion is not None and fusion.do_o
++                    buffers = (y[sub], res[sub]) if direct else None
++                    yy, rr = attention(x[sub], A[i], h, cache[i, :, sub], p, c, fusion, buffers)
++                    if not direct:
++                        y[sub].copy_(yy)
++                        res[sub].copy_(rr)
+                     d.wait_stream(a)
+                     peer(y[sub], remote[sub], d)
+                 f.wait_stream(d)
+diff --git a/env.sh b/env.sh
+new file mode 100644
+index 0000000..4c3400b
+--- /dev/null
++++ b/env.sh
+@@ -0,0 +1,3 @@
++export PATH=/root/.conda/envs/swe/bin:$PATH
++export VLLM_LOGGING_LEVEL=ERROR HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 CUDA_VISIBLE_DEVICES=0,1 PYTHONDONTWRITEBYTECODE=1
++export LD_LIBRARY_PATH=/root/.conda/envs/swe/lib/python3.11/site-packages/nvidia/cuda_runtime/lib:${LD_LIBRARY_PATH:-}
+diff --git a/experiment_sm80.py b/experiment_sm80.py
+new file mode 100644
+index 0000000..2e74700
+--- /dev/null
++++ b/experiment_sm80.py
+@@ -0,0 +1,169 @@
++"""End-to-end BF16 AFD, including prompt forward and moving KV positions."""
++
++import argparse
++import gzip
++import json
++import statistics
++import time
++from pathlib import Path
++
++from engine import capture, clear, clone, init, split, sync
++from fusion import Fusion
++from model import D, attention, ffn, load, meta, t, tokens
++from rolling import State
++
++
++def make_prompt(c, A, F, h, ids, cache, mode):
++    # As in model.prefill, each chunk uses GPU0. Keep a copy of F on GPU0
++    # for repeated prompt measurements. Only GPU1 runs F during decode.
++    B, L = ids.shape
++    b = 2048 // L
++    assert 2048 % L == 0 and B % b == 0
++    op = None if mode == "base" else Fusion(c, b * L, mode)
++    buf = ids[:b].clone()
++    p = meta(b, L, 0, True)
++    tmp = t.empty(c.n, 2, b, L, c.k, device=0, dtype=D)
++
++    def forward():
++        x = h["emb"][buf.flatten()]
++        for i in range(c.n):
++            y, r = attention(x, A[i], h, tmp[i], p, c, op)
++            x = r + ffn(y, F[i], c)
++
++    stream = t.cuda.Stream(device=0)
++    graph = capture(forward, stream)
++
++    def run():
++        # Retain op as long as graph, including any split-K workspace.
++        _keepalive = forward
++        for start in range(0, B, b):
++            buf.copy_(ids[start : start + b])
++            graph.replay()
++            cache[:, :, start : start + b, :L].copy_(tmp)
++
++    return run
++
++
++def run_schedule(c, A, F1, h, ids, cache, mode, m, prompt, steps, trials, complete):
++    B, L = ids.shape
++    st = State(ids, B // m, cache.size(3), steps)
++    op = None if mode == "base" else Fusion(c, B // m, mode)
++    fn, stream, out, tok = split(ids, A, F1, h, cache, c, m, m // 2, rolling=st, fusion=op)
++    graph = capture(fn, stream)
++    timings = []
++    tokens = None
++    for it in range(trials):
++        st.reset()
++        ev = [t.cuda.Event(enable_timing=True) for _ in range(steps + 2)]
++        sync()
++        start = time.perf_counter()
++        ev[0].record()
++        if it < complete:
++            prompt()
++        ev[1].record()
++        for j in range(steps):
++            graph.replay()
++            ev[j + 2].record()
++        sync()
++        wall = (time.perf_counter() - start) * 1000
++        assert st.idx.item() == steps
++        ids_out = st.history.cpu()
++        if tokens is not None:
++            assert t.equal(tokens, ids_out), "unstable replay"
++        tokens = ids_out
++        times = dict(step_ms=[a.elapsed_time(b) for a, b in zip(ev[1:], ev[2:])])
++        if it < complete:
++            times.update(
++                prefill_ms=ev[0].elapsed_time(ev[1]),
++                e2e_ms=ev[0].elapsed_time(ev[-1]),
++                wall_ms=wall,
++            )
++        timings.append(times)
++    return timings, tokens
++
++
++def scenario(kind, c, A, F, F1, h, B, L, args):
++    cap = ((L + args.steps - 2) // 16 + 1) * 16
++    ids = tokens(kind, B, L)
++    cache = t.zeros(c.n, 2, B, cap, c.k, device=0, dtype=D)
++    refs = {}
++    records = []
++    for mode in args.modes:
++        prompt = make_prompt(c, A, F, h, ids, cache, mode)
++        # The input pages are overwritten by the real prompt after capture.
++        for m in (2, 4):
++            name = f"A{m}F2"
++            print("begin", kind, B, L, mode, name, time.time(), flush=True)
++            timings, out = run_schedule(
++                c, A, F1, h, ids, cache, mode, m, prompt, args.steps, args.trials, args.complete
++            )
++            if mode == "base":
++                refs[name] = out
++            eq = refs[name] == out
++            ms = statistics.median(sum(z["step_ms"]) for z in timings)
++            record = dict(
++                kind=kind,
++                layers=c.n,
++                batch=B,
++                length=L,
++                steps=args.steps,
++                mode=mode,
++                schedule=name,
++                exact=int(eq.sum()),
++                total=eq.numel(),
++                exact_seq=int(eq.all(0).sum()),
++                tps=B * args.steps * 1000 / ms,
++                timings=timings,
++                tokens=out.tolist(),
++            )
++            records.append(record)
++            with gzip.open(args.dest / f"{kind}-{B}-{L}.json.gz", "wt") as f:
++                json.dump(records, f)
++            print(
++                "end",
++                kind,
++                B,
++                L,
++                mode,
++                name,
++                round(record["tps"], 1),
++                record["exact"],
++                eq.numel(),
++                round(timings[0]["prefill_ms"]),
++                round(timings[0]["e2e_ms"]),
++                time.time(),
++                flush=True,
++            )
++            clear()
++        del prompt
++        clear()
++
++
++@t.inference_mode()
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("kind", choices=["moe", "dense"])
++    ap.add_argument("--cases", nargs="+", default=["128x128", "64x32", "256x32", "64x512"])
++    ap.add_argument("--layers", type=int, default=0)
++    ap.add_argument("--trials", type=int, default=3)
++    ap.add_argument("--complete", type=int, default=1)
++    ap.add_argument("--steps", type=int, default=24)
++    ap.add_argument("--modes", nargs="+", default=["base", "qkv", "o", "both"])
++    ap.add_argument("--dest", type=Path, default=Path("measurements"))
++    args = ap.parse_args()
++    assert 1 <= args.complete <= args.trials and args.steps >= 5 and args.modes[0] == "base"
++    args.dest.mkdir(exist_ok=True, parents=True)
++    init()
++    print(args, flush=True)
++    c, A, F, h = load(args.kind, args.layers)
++    F1 = clone(F, 1)
++    clear()
++    for case in args.cases:
++        B, L = map(int, case.split("x"))
++        assert B in [64, 128, 256] and L + args.steps <= c.max_position_embeddings
++        scenario(args.kind, c, A, F, F1, h, B, L, args)
++        clear()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/fusion.py b/fusion.py
+new file mode 100644
+index 0000000..83cca8a
+--- /dev/null
++++ b/fusion.py
+@@ -0,0 +1,152 @@
++"""SM80 TP=1 projection bindings. One workspace per attention stream."""
++
++import ctypes as ct
++from pathlib import Path
++
++import torch as t
++
++
++class Args(ct.Structure):
++    _fields_ = (
++        [
++            (k, ct.c_void_p)
++            for k in [
++                "x",
++                "w",
++                "gamma",
++                "kgamma",
++                "rope",
++                "out",
++                "kcache",
++                "vcache",
++                "skip",
++                "res",
++                "partials",
++                "pos",
++            ]
++        ]
++        + [
++            (k, ct.c_int)
++            for k in ["m", "n", "k", "q", "kv", "capacity", "seq", "partitions", "width"]
++        ]
++        + [("eps", ct.c_float)]
++    )
++
++
++lib = ct.CDLL(str(Path(__file__).with_name("projections.so")))
++lib.run_projection.argtypes = [ct.POINTER(Args), ct.c_void_p]
++
++
++def launch(c, x, w, gamma, out, width, **kwargs):
++    m, k = x.shape
++    n = w.size(0)
++    assert w.shape == (n, k) and w.is_contiguous() and x.is_contiguous()
++    assert x.device.index == t.cuda.current_device() and gamma.shape == (
++        n if "q" not in kwargs else 128,
++    )
++    assert all(
++        v.dtype == t.bfloat16
++        and v.device == x.device
++        and v.is_contiguous()
++        and v.data_ptr() % 16 == 0
++        for v in (x, w, gamma, out)
++    )
++    params = Args(
++        x=x.data_ptr(),
++        w=w.data_ptr(),
++        gamma=gamma.data_ptr(),
++        out=out.data_ptr(),
++        m=m,
++        n=n,
++        k=k,
++        eps=c.rms_norm_eps,
++        width=width,
++        **kwargs,
++    )
++    rc = lib.run_projection(ct.byref(params), t.cuda.current_stream().cuda_stream)
++    if rc:
++        raise RuntimeError(f"Projection launch failed with CUDA status {rc}")
++
++
++class Fusion:
++    def __init__(self, c, m, variant):
++        if variant not in ("qkv", "o", "both"):
++            raise ValueError(f"unknown variant {variant}")
++        if t.cuda.get_device_capability(0) != (8, 0):
++            raise RuntimeError("Recalibrate GEMMs before enabling on a different architecture")
++        assert (c.h, c.q, c.k) in [(2048, 4096, 512), (5120, 8192, 1024)]
++        if m not in (16, 32, 64, 128, 512, 2048):
++            raise ValueError(f"Unsupported projection batch {m}")
++        if c.head_dim != 128 or t.cuda.current_device() != 0:
++            raise ValueError("Expected 128-dimensional heads on GPU 0")
++        self.do_qkv = variant in ("qkv", "both")
++        self.do_o = variant in ("o", "both")
++        self.m = m
++        self.c = c
++        if self.do_o:
++            # Contiguous K partitions rounded to BF16 vs. two interleaved
++            # FP32 accumulators (width 0). Calibrated on cuBLAS 12.6.
++            spec = (
++                {16: (5, 832), 32: (3, 1408), 64: (4, 1024), 128: (5, 832)}
++                if c.moe
++                else {16: (1, 0), 32: (5, 1664), 64: (1, 0), 128: (1, 4096)}
++            )
++            self.parts, self.width = spec.get(m, (1, c.q))
++            self.partials = t.empty(
++                (self.parts if self.parts > 1 else 0, m, c.h), device=0, dtype=t.bfloat16
++            )
++
++    def qkv(self, x, a, head, kv, p):
++        c = self.c
++        k, v = kv
++        assert x.shape == (self.m, c.h) and p.positions.shape == (self.m,)
++        assert v.shape == k.shape and p.positions.device == x.device
++        assert a["kn"].shape == (128,) and head["rope"].shape[1:] == (128,)
++        assert p.positions.is_contiguous() and p.positions.dtype == t.long
++        assert p.B * p.q == self.m and k.shape == (p.B, getattr(p, "capacity", p.L), c.k)
++        assert all(
++            z.is_contiguous() and z.dtype == x.dtype and z.device == x.device
++            for z in (k, v, head["rope"], a["kn"])
++        )
++        q = x.new_empty((self.m, c.q))
++        width = 0 if self.m <= (64 if c.moe else 32) else c.h
++        launch(
++            c,
++            x,
++            a["qkv"],
++            a["qn"],
++            q,
++            width,
++            partitions=1,
++            q=c.q,
++            kv=c.k,
++            capacity=k.size(1),
++            seq=p.q,
++            kgamma=a["kn"].data_ptr(),
++            rope=head["rope"].data_ptr(),
++            pos=p.positions.data_ptr(),
++            kcache=k.data_ptr(),
++            vcache=v.data_ptr(),
++        )
++        return q
++
++    def output(self, y, x, a, send, res):
++        c = self.c
++        assert y.shape == (self.m, c.q) and x.shape == res.shape == send.shape == (self.m, c.h)
++        assert self.partials.device == y.device
++        assert all(
++            z.is_contiguous() and z.dtype == y.dtype and z.device == y.device for z in (x, res)
++        )
++        launch(
++            c,
++            y,
++            a["o"],
++            a["post"],
++            send,
++            self.width,
++            partitions=self.parts,
++            skip=x.data_ptr(),
++            res=res.data_ptr(),
++            partials=self.partials.data_ptr(),
++        )
++        return send, res
+diff --git a/memcheck_sm80.sh b/memcheck_sm80.sh
+new file mode 100755
+index 0000000..cdcef40
+--- /dev/null
++++ b/memcheck_sm80.sh
+@@ -0,0 +1,12 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")"
++source env.sh
++compute-sanitizer --tool memcheck --kernel-name kns=project --error-exitcode 1 --print-limit 2 python -c 'from check import check,t
++with t.inference_mode():
++    for kind in ["moe","dense"]:
++        rows=check(kind)
++        for _ in range(4):
++            r=next(rows)
++            assert not any(r[k] for k in ["q","k","v","res","send"])
++        del rows'
+diff --git a/model.py b/model.py
+index f5f1634..1355235 100644
+--- a/model.py
++++ b/model.py
+@@ -1,7 +1,7 @@
+ """Independent Qwen3 BF16 decoder. No HF remote code or downloaded weights."""
+ 
+ from pathlib import Path
+-import contextlib, json, math
++import contextlib, json, math, os
+ from types import SimpleNamespace as NS
+ import torch as t
+ from safetensors import safe_open
+@@ -12,10 +12,11 @@ import vllm._custom_ops as ops
+ import triton, triton.language as tl
+ 
+ D = t.bfloat16
++MODEL_ROOT = Path(os.getenv("AFD_MODELS", "./models" if Path("./models").is_dir() else "/models"))
+ 
+ 
+ def load(kind, n=0):
+-    base = Path("/models") / kind
++    base = MODEL_ROOT / kind
+     cfg = json.loads((base / "config.json").read_text())
+     c = NS(**cfg)
+     c.n = n or c.num_hidden_layers
+@@ -83,7 +84,7 @@ def load(kind, n=0):
+ 
+ 
+ def tokens(kind, B, L):
+-    tok = Tokenizer.from_file("/models/" + kind + "/tokenizer.json")
++    tok = Tokenizer.from_file(str(MODEL_ROOT / kind / "tokenizer.json"))
+     topics = [
+         "gravity",
+         "heat diffusion",
+@@ -140,8 +141,11 @@ def meta(B, L, dev, prefill=False):
+     )
+ 
+ 
+-def attention(x, a, head, kv, p, c):
+-    y = rms(x, a["inp"], c) @ a["qkv"].T
++def project_qkv(x, a, head, kv, p, c, fusion=None):
++    x = rms(x, a["inp"], c)
++    if fusion is not None and fusion.do_qkv:
++        return fusion.qkv(x, a, head, kv, p)
++    y = x @ a["qkv"].T
+     q, k, v = y.split((c.q, c.k, c.k), -1)
+     q = rms(q.reshape(-1, 128), a["qn"], c).view(-1, c.q)
+     k = rms(k.reshape(-1, 128), a["kn"], c).view(-1, c.k)
+@@ -150,6 +154,16 @@ def attention(x, a, head, kv, p, c):
+     if hasattr(p, "table"):
+         K[p.rows, p.positions] = k
+         V[p.rows, p.positions] = v
++    else:
++        K[:, -p.q :].copy_(k.view(p.B, p.q, -1))
++        V[:, -p.q :].copy_(v.reshape(p.B, p.q, -1))
++    return q
++
++
++def attention(x, a, head, kv, p, c, fusion=None, buffers=None):
++    q = project_qkv(x, a, head, kv, p, c, fusion)
++    K, V = kv
++    if hasattr(p, "table"):
+         y = flash_attn_varlen_func(
+             q.view(-1, c.num_attention_heads, 128),
+             K.view(-1, 16, c.num_key_value_heads, 128),
+@@ -163,8 +177,6 @@ def attention(x, a, head, kv, p, c):
+             fa_version=2,
+         )
+     else:
+-        K[:, -p.q :].copy_(k.view(p.B, p.q, -1))
+-        V[:, -p.q :].copy_(v.reshape(p.B, p.q, -1))
+         y = flash_attn_varlen_func(
+             q.view(-1, c.num_attention_heads, 128),
+             K.view(-1, c.num_key_value_heads, 128),
+@@ -176,7 +188,15 @@ def attention(x, a, head, kv, p, c):
+             causal=True,
+             fa_version=2,
+         )
+-    res = x + y.reshape(-1, c.q) @ a["o"].T
++    return project_o(y.reshape(-1, c.q), x, a, c, fusion, buffers)
++
++
++def project_o(y, x, a, c, fusion=None, buffers=None):
++    if fusion is not None and fusion.do_o:
++        if buffers is None:
++            buffers = (t.empty_like(x), t.empty_like(x))
++        return fusion.output(y, x, a, *buffers)
++    res = x + y @ a["o"].T
+     return rms(res, a["post"], c), res
+ 
+ 
+diff --git a/profile_summary.py b/profile_summary.py
+new file mode 100644
+index 0000000..71a96ee
+--- /dev/null
++++ b/profile_summary.py
+@@ -0,0 +1,72 @@
++"""GPU busy intervals within synchronized decode ranges from Nsight Systems."""
++
++from pathlib import Path
++import csv
++import sqlite3
++
++
++def merge(intervals):
++    result = []
++    for x, y in sorted(intervals):
++        if result and x <= result[-1][1]:
++            result[-1][1] = max(result[-1][1], y)
++        else:
++            result.append([x, y])
++    return result
++
++
++def duration(intervals):
++    return sum(b - a for a, b in merge(intervals))
++
++
++def profile(path):
++    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
++    ranges = db.execute("""SELECT start,end,coalesce(text,s.value) from NVTX_EVENTS n
++        LEFT JOIN StringIds s ON s.id=n.textId WHERE end IS NOT NULL ORDER BY start""").fetchall()
++    rows = []
++    for start, end, label in ranges:
++        if not label or not label.startswith(("A2F2-", "A4F2-")):
++            continue
++        ks = db.execute(
++            """SELECT start,end,deviceId,s.value from CUPTI_ACTIVITY_KIND_KERNEL k
++            JOIN StringIds s ON k.demangledName=s.id WHERE start>=? and end<=?""",
++            (start, end),
++        ).fetchall()
++        intervals = [[(x, y) for x, y, d, _ in ks if d == dev] for dev in [0, 1]]
++        a, f = map(duration, intervals)
++        assert a and f
++        overlap = a + f - duration(intervals[0] + intervals[1])
++        proj = [(x, y) for x, y, d, n in ks if d == 0 and "project<Projection<" in n]
++        schedule, mode = label.split("-")
++        expected = (
++            0 if mode == "base" else 2 * int(schedule[1]) * (48 if path.stem == "moe" else 64)
++        )
++        assert len(proj) == expected, (path, label, len(proj), expected)
++        rows.append(
++            dict(
++                kind=path.stem,
++                schedule=schedule,
++                mode=mode,
++                range_ms=(end - start) / 1e6,
++                gpu0_kernel_ms=a / 1e6,
++                gpu1_kernel_ms=f / 1e6,
++                overlap_ms=overlap / 1e6,
++                gpu0_overlap_pct=round(overlap * 100 / a, 3),
++                gpu1_overlap_pct=round(overlap * 100 / f, 3),
++                projections=len(proj),
++                projection_ms=duration(proj) / 1e6,
++            )
++        )
++    db.close()
++    assert len(rows) == 4, (path, ranges[:4])
++    return rows
++
++
++if __name__ == "__main__":
++    rows = []
++    for path in sorted(Path("measurements/profiles").glob("*.sqlite")):
++        rows.extend(profile(path))
++    with open("measurements/profile.csv", "w", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
++        w.writeheader()
++        w.writerows(rows)
+diff --git a/projections.cu b/projections.cu
+new file mode 100644
+index 0000000..7d73d71
+--- /dev/null
++++ b/projections.cu
+@@ -0,0 +1,273 @@
++// SM80, row-major BF16 activations and [out,in] weights. No TP partial sums.
++#include <cooperative_groups.h>
++#include <cuda_bf16.h>
++#include "cutlass/cutlass.h"
++#include "cutlass/gemm/threadblock/default_mma.h"
++#include "cutlass/gemm/device/gemm.h"
++using B = __nv_bfloat16;
++using E = cutlass::bfloat16_t;
++using R = cutlass::layout::RowMajor;
++using C = cutlass::layout::ColumnMajor;
++using namespace cutlass::gemm;
++struct Args {
++    B *x, *w, *gamma, *kgamma, *rope, *out, *kcache, *vcache, *skip, *res, *partials;
++    int64_t *pos;
++    int m, n, k, q, kv, capacity, seq, partitions, width;
++    float eps;
++};
++
++__device__ float warp_sum(float x) {
++#pragma unroll
++    for (int d = 1; d <= 16; d *= 2)
++        x += __shfl_down_sync(0xffffffff, x, d);
++    return __shfl_sync(0xffffffff, x, 0);
++}
++
++// vLLM 0.9.2 reduces warps in increasing order, then rounds before gamma.
++__device__ void qkv_store(Args a, int row, int col, const B *values) {
++    int lane = threadIdx.x % 32;
++    bool is_q = col < a.q;
++    int pos = a.pos[row];
++    int slot = (row / a.seq) * a.capacity + pos;
++    B *dst = is_q ? a.out + row * a.q + col
++                  : (col < a.q + a.kv ? a.kcache : a.vcache) + slot * a.kv + (col - a.q) % a.kv;
++    B v[4];
++#pragma unroll
++    for (int j = 0; j < 4; j++)
++        v[j] = values[32 * j + lane];
++    if (col < a.q + a.kv) {
++        float ss = 0.f;
++#pragma unroll
++        for (int j = 0; j < 4; j++)
++            ss += warp_sum(float(v[j]) * float(v[j]));
++        float inv = rsqrtf(ss / 128.f + a.eps);
++        const B *g = is_q ? a.gamma : a.kgamma;
++#pragma unroll
++        for (int j = 0; j < 4; j++)
++            v[j] = __hmul(B(float(v[j]) * inv), g[32 * j + lane]);
++#pragma unroll
++        for (int j = 0; j < 2; j++) {
++            B lo = v[j], hi = v[j + 2], cs = a.rope[pos * 128 + j * 32 + lane],
++              sn = a.rope[pos * 128 + j * 32 + lane + 64];
++            v[j] = __hsub(__hmul_rn(lo, cs), __hmul_rn(hi, sn));
++            v[j + 2] = __hadd(__hmul_rn(hi, cs), __hmul_rn(lo, sn));
++        }
++    }
++#pragma unroll
++    for (int j = 0; j < 4; j++)
++        dst[32 * j + lane] = v[j];
++}
++
++// One CTA per row. Match the original 1024 logical threads even with a smaller CTA.
++template <int H, int Threads>
++__device__ __forceinline__ void post_norm(Args a, int row, float *scratch) {
++    int tid = threadIdx.x;
++    B *r = a.res + row * H;
++#pragma unroll
++    for (int i = tid; i < 1024; i += Threads) {
++        float z = 0.f;
++#pragma unroll
++        for (int j = 0; j < H; j += 1024) {
++            float v = float(r[i + j]);
++            z += v * v;
++        }
++        float ss = warp_sum(z);
++        if (tid % 32 == 0)
++            scratch[i / 32] = ss;
++    }
++    __syncthreads();
++    float sum = 0;
++#pragma unroll
++    for (int j = 0; j < 32; j++)
++        sum += scratch[j];
++    float inv = rsqrtf(sum / float(H) + a.eps);
++#pragma unroll
++    for (int i = tid; i < H; i += Threads)
++        a.out[row * H + i] = __hmul(B(float(r[i]) * inv), a.gamma[i]);
++    __syncthreads();
++}
++
++// Two warps along K implement cuBLAS' two interleaved FP32 accumulators.
++// For contiguous split-K, each CTA publishes its rounded partial separately.
++template <bool QKV, int M, int N, int S, int WM, int WN, int Stages> struct Projection {
++    static constexpr bool input = QKV;
++    using Mma =
++        typename threadblock::DefaultMma<E, R, 8, E, C, 8, float, R, cutlass::arch::OpClassTensorOp,
++                                         cutlass::arch::Sm80, GemmShape<M, N, 32 * S>,
++                                         GemmShape<WM, WN, 32>, GemmShape<16, 8, 16>, Stages,
++                                         cutlass::arch::OpMultiplyAdd>::ThreadblockMma;
++    static constexpr int warps = M / WM * (N / WN) * S;
++    union Storage {
++        typename Mma::SharedStorage gemm;
++        float split[M * N];
++        B tile[M * (N + 8)];
++    };
++    __device__ __forceinline__ static void run(Args a, Storage &sm, int tile, int batch,
++                                               int slice) {
++        int tid = threadIdx.x, warp = tid / 32, lane = tid % 32;
++        int row = batch * M, col = tile * N;
++        int start = slice * a.width, end = min(start + a.width, a.k);
++        typename Mma::IteratorA::Params pa{R(a.k)};
++        typename Mma::IteratorB::Params pb{C(a.k)};
++        typename Mma::IteratorA ia(pa, (E *)a.x, {a.m, end}, tid, {row, start});
++        typename Mma::IteratorB ib(pb, (E *)a.w, {end, a.n}, tid, {start, col});
++        Mma mma(sm.gemm, tid, warp, lane);
++        typename Mma::FragmentC acc;
++        acc.clear();
++        mma((end - start) / (32 * S), acc, ia, ib, acc);
++        __syncthreads();
++        constexpr int size = WM * WN / 32;
++        if constexpr (!QKV && S == 1) {
++            // cuBLAS serial split-K on 32B at M=128 rounds the first half only.
++            if (a.partitions == 1 && a.width < a.k) {
++                B first[size];
++#pragma unroll
++                for (int i = 0; i < size; i++)
++                    first[i] = B(acc[i]);
++                acc.clear();
++                typename Mma::IteratorA ax(pa, (E *)a.x, {a.m, a.k}, tid, {row, end});
++                typename Mma::IteratorB bx(pb, (E *)a.w, {a.k, a.n}, tid, {end, col});
++                Mma second(sm.gemm, tid, warp, lane);
++                second((a.k - end) / 32, acc, ax, bx, acc);
++#pragma unroll
++                for (int i = 0; i < size; i++)
++                    acc[i] += float(first[i]);
++                __syncthreads();
++            }
++        }
++        int part = warp / (warps / S);
++        int offset = (warp % (warps / S)) * size * 32 + lane;
++        if constexpr (S == 2) {
++            if (part) {
++#pragma unroll
++                for (int j = 0; j < size; j++)
++                    sm.split[offset + j * 32] = acc[j];
++            }
++            __syncthreads();
++            if (!part) {
++#pragma unroll
++                for (int j = 0; j < size; j++)
++                    acc[j] += sm.split[offset + j * 32];
++            }
++            __syncthreads();
++        }
++        if (!part) {
++            int r = warp % (M / WM) * WM + lane / 4;
++            int c = warp / (M / WM) * WN + lane % 4 * 2;
++#pragma unroll
++            for (int j = 0; j < size; j += 2) {
++                int i = r + ((j / 4) % (WM / 16)) * 16 + (j % 4) / 2 * 8;
++                int h = c + (j / 4) / (WM / 16) * 8;
++                *reinterpret_cast<__nv_bfloat162 *>(sm.tile + i * (N + 8) + h) =
++                    __floats2bfloat162_rn(acc[j], acc[j + 1]);
++            }
++        }
++        __syncthreads();
++        if constexpr (QKV) {
++            static_assert(N == 128);
++            for (int i = warp; i < M && i + row < a.m; i += warps)
++                qkv_store(a, row + i, col, sm.tile + i * (N + 8));
++        } else {
++            constexpr int threads = warps * 32;
++            for (int i = tid; i < M * N / 8; i += threads) {
++                int r = i / (N / 8), c = i * 8 % N, idx = (row + r) * a.n + col + c;
++                if (row + r < a.m) {
++                    uint4 word = *reinterpret_cast<uint4 *>(sm.tile + r * (N + 8) + c);
++                    if (a.partitions > 1)
++                        *reinterpret_cast<uint4 *>(a.partials + slice * a.m * a.n + idx) = word;
++                    else {
++                        uint4 skip = *reinterpret_cast<uint4 *>(a.skip + idx);
++#pragma unroll
++                        for (int j = 0; j < 4; j++)
++                            reinterpret_cast<__nv_bfloat162 *>(&word)[j] +=
++                                reinterpret_cast<__nv_bfloat162 *>(&skip)[j];
++                        *reinterpret_cast<uint4 *>(a.res + idx) = word;
++                    }
++                }
++            }
++            __syncthreads();
++        }
++    }
++    static constexpr int rows = M, cols = N;
++};
++template <class Op> __global__ void project(Args a) {
++    extern __shared__ __align__(16) unsigned char data[];
++    auto &sm = *reinterpret_cast<typename Op::Storage *>(data);
++    if constexpr (Op::input) {
++        Op::run(a, sm, blockIdx.x, blockIdx.y, 0);
++    } else {
++        // Resident CTAs switch from column tiles to rows after the grid barrier.
++        // All communication remains on the original P2P stream after this launch.
++        int tiles = a.n / Op::cols, batches = (a.m + Op::rows - 1) / Op::rows;
++        for (int i = blockIdx.x; i < tiles * batches * a.partitions; i += gridDim.x)
++            Op::run(a, sm, i % tiles, i / tiles % batches, i / (tiles * batches));
++        cooperative_groups::this_grid().sync();
++        constexpr int threads = Op::warps * 32;
++        for (int row = blockIdx.x; row < a.m; row += gridDim.x) {
++            if (a.partitions > 1) {
++                for (int col = threadIdx.x; col < a.n; col += threads) {
++                    int idx = row * a.n + col;
++                    float value = 0.f;
++#pragma unroll
++                    for (int i = 0; i < 5; i++)
++                        if (i < a.partitions)
++                            value += float(a.partials[i * a.m * a.n + idx]);
++                    a.res[idx] = __hadd(B(value), a.skip[idx]);
++                }
++                __syncthreads();
++            }
++            if (a.n == 2048)
++                post_norm<2048, threads>(a, row, sm.split);
++            else
++                post_norm<5120, threads>(a, row, sm.split);
++        }
++    }
++}
++template <class Op> int launch(Args a, cudaStream_t stream) {
++    int bytes = sizeof(typename Op::Storage);
++    if (bytes >= 48 * 1024) {
++        auto ret =
++            cudaFuncSetAttribute(project<Op>, cudaFuncAttributeMaxDynamicSharedMemorySize, bytes);
++        if (ret)
++            return ret;
++    }
++    dim3 grid(a.n / Op::cols, (a.m + Op::rows - 1) / Op::rows, a.partitions);
++    if constexpr (!Op::input) {
++        int active, dev, sms;
++        auto ret = cudaOccupancyMaxActiveBlocksPerMultiprocessor(&active, project<Op>,
++                                                                 Op::warps * 32, bytes);
++        if (ret)
++            return ret;
++        if ((ret = cudaGetDevice(&dev)))
++            return ret;
++        if ((ret = cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev)))
++            return ret;
++        int blocks = min(int(grid.x * grid.y * grid.z), active * sms);
++        void *args[] = {&a};
++        return cudaLaunchCooperativeKernel((const void *)project<Op>, blocks, Op::warps * 32, args,
++                                           bytes, stream);
++    }
++    project<Op><<<grid, Op::warps * 32, bytes, stream>>>(a);
++    return cudaGetLastError();
++}
++extern "C" int run_projection(Args *p, cudaStream_t stream) {
++    Args a = *p;
++    if (a.q) {
++        if (a.width == 0) {
++            a.width = a.k;
++            return launch<Projection<true, 32, 128, 2, 32, 32, 3>>(a, stream);
++        }
++        if (a.m >= 512)
++            return launch<Projection<true, 128, 128, 1, 64, 64, 4>>(a, stream);
++        return launch<Projection<true, 64, 128, 1, 32, 64, 4>>(a, stream);
++    }
++    if (a.width == 0) {
++        a.width = a.k;
++        return launch<Projection<false, 64, 64, 2, 32, 32, 4>>(a, stream);
++    }
++    if (a.m >= 512)
++        return launch<Projection<false, 128, 128, 1, 64, 64, 4>>(a, stream);
++    if (a.n == 5120)
++        return launch<Projection<false, 32, 128, 1, 32, 32, 4>>(a, stream);
++    return launch<Projection<false, 64, 64, 1, 32, 32, 4>>(a, stream);
++}
+diff --git a/rolling.py b/rolling.py
+index 77919da..ac29c04 100644
+--- a/rolling.py
++++ b/rolling.py
+@@ -28,6 +28,7 @@ class State:
+     def reset(self):
+         self.idx.zero_()
+         self.last.copy_(self.ids[:, -1])
++        L = self.ids.size(1)
+         self.p.positions.fill_(L - 1)
+         self.p.used.fill_(L)
+ 
+@@ -118,57 +119,58 @@ def prepare():
+     return both[1], both[0], t.cat(pred[::-1])
+ 
+ 
+-ap = argparse.ArgumentParser()
+-ap.add_argument("kind")
+-ap.add_argument("B", type=int)
+-ap.add_argument("L", type=int)
+-ap.add_argument("tag")
+-ap.add_argument("--packed", action="store_true")
+-ap.add_argument("--layers", type=int, default=0)
+-ap.add_argument("--steps", type=int, default=24)
+-args = ap.parse_args()
+-B, L, S = args.B, args.L, args.steps
+-half = B // 2
+-capacity = ((L + S - 2) // 16 + 1) * 16
+-assert S >= 5 and B % 4 == 0
+-init()
+-print(args)
+-c, A, F, h = load(args.kind, args.layers)
+-ids = tokens(args.kind, B, L)
+-ids1 = ids[half:].to(1)
+-clear()
+-print("prefill")
+-kv0, kv1, pref_id = prepare()
+-A1 = clone(A, 1)
+-F1 = clone(F, 1)
+-h1 = move(h, 1)
+-clear()
+-data = dict(args=vars(args), n=c.n, capacity=capacity, rows=[])
+-ref = run_dp()
+-del A1, F, h1
+-clear()
+-kv = t.empty(c.n, 2, B, capacity, c.k, device=0, dtype=D)
+-kv[:, :, :half].copy_(kv0)
+-kv[:, :, half:].copy_(kv1)
+-del kv0, kv1
+-clear()
+-cases = [
+-    (2, 1, False, True),
+-    (2, 1, False, False),
+-    (2, 1, True, False),
+-    (1, 1, False, False),
+-    (4, 1, False, False),
+-    (4, 2, False, False),
+-]
+-if args.packed:
+-    cases.insert(3, (2, 1, "packed", False))
+-for m, g, q, ser in cases:
+-    received = run_afd(m, g, q, ser)
++if __name__ == "__main__":
++    ap = argparse.ArgumentParser()
++    ap.add_argument("kind")
++    ap.add_argument("B", type=int)
++    ap.add_argument("L", type=int)
++    ap.add_argument("tag")
++    ap.add_argument("--packed", action="store_true")
++    ap.add_argument("--layers", type=int, default=0)
++    ap.add_argument("--steps", type=int, default=24)
++    args = ap.parse_args()
++    B, L, S = args.B, args.L, args.steps
++    half = B // 2
++    capacity = ((L + S - 2) // 16 + 1) * 16
++    assert S >= 5 and B % 4 == 0
++    init()
++    print(args)
++    c, A, F, h = load(args.kind, args.layers)
++    ids = tokens(args.kind, B, L)
++    ids1 = ids[half:].to(1)
+     clear()
+-    if q is True:
+-        plain = received
+-    if q == "packed":
+-        assert t.equal(received, plain)
+-    if m == 2 and not q:
+-        assert t.equal(received, ref), "BF16 schedule mismatch"
+-print("completed", args.tag)
++    print("prefill")
++    kv0, kv1, pref_id = prepare()
++    A1 = clone(A, 1)
++    F1 = clone(F, 1)
++    h1 = move(h, 1)
++    clear()
++    data = dict(args=vars(args), n=c.n, capacity=capacity, rows=[])
++    ref = run_dp()
++    del A1, F, h1
++    clear()
++    kv = t.empty(c.n, 2, B, capacity, c.k, device=0, dtype=D)
++    kv[:, :, :half].copy_(kv0)
++    kv[:, :, half:].copy_(kv1)
++    del kv0, kv1
++    clear()
++    cases = [
++        (2, 1, False, True),
++        (2, 1, False, False),
++        (2, 1, True, False),
++        (1, 1, False, False),
++        (4, 1, False, False),
++        (4, 2, False, False),
++    ]
++    if args.packed:
++        cases.insert(3, (2, 1, "packed", False))
++    for m, g, q, ser in cases:
++        received = run_afd(m, g, q, ser)
++        clear()
++        if q is True:
++            plain = received
++        if q == "packed":
++            assert t.equal(received, plain)
++        if m == 2 and not q:
++            assert t.equal(received, ref), "BF16 schedule mismatch"
++    print("completed", args.tag)
+diff --git a/stages_sm80.py b/stages_sm80.py
+new file mode 100644
+index 0000000..26f5ab5
+--- /dev/null
++++ b/stages_sm80.py
+@@ -0,0 +1,72 @@
++import csv
++from pathlib import Path
++
++from engine import bench, capture, clone, init, peer
++from fusion import Fusion
++from model import D, attention, ffn, load, project_o, project_qkv, t, tokens
++from rolling import State
++
++
++def measure(fn, stream):
++    def block():
++        for i in range(10):
++            fn()
++
++    g = capture(block, stream)
++    return bench(g.replay, warm=5, reps=31)["ms"] * 100
++
++
++def stages(kind):
++    c, A, F, h = load(kind, 1)
++    a = A[0]
++    f = clone(F, 1)[0]
++    stream = t.cuda.Stream(device=0)
++    for m in (16, 32, 64, 128):
++        ids = tokens(kind, m, 128)
++        st = State(ids, m, 160, 8)
++        x = h["emb"][st.last]
++        kv = t.zeros((2, m, 160, c.k), device=0, dtype=D)
++        y = t.randn(m, c.q, device=0, dtype=D)
++        buf = (t.empty_like(x), t.empty_like(x))
++        remote = t.empty_like(x, device=1)
++        for mode in ("base", "qkv", "o", "both"):
++            op = None if mode == "base" else Fusion(c, m, mode)
++            direct = op is not None and op.do_o
++
++            def run(attn):
++                u, r = (
++                    attention(x, a, h, kv, st.p, c, op, buf)
++                    if attn
++                    else project_o(y, x, a, c, op, buf)
++                )
++                if not direct:
++                    buf[0].copy_(u)
++                    buf[1].copy_(r)
++
++            row = dict(kind=kind, m=m, mode=mode)
++            if mode in ("base", "qkv"):
++                row["qkv_us"] = measure(lambda: project_qkv(x, a, h, kv, st.p, c, op), stream)
++            if mode in ("base", "o"):
++                row["o_us"] = measure(lambda: run(False), stream)
++            row["attention_us"] = measure(lambda: run(True), stream)
++            if mode == "base":
++                row["p2p_us"] = measure(lambda: peer(buf[0], remote, stream), stream)
++                with t.cuda.device(1):
++                    row["ffn_us"] = measure(lambda: ffn(remote, f, c), t.cuda.Stream(device=1))
++            print(row, flush=True)
++            yield row
++
++
++if __name__ == "__main__":
++    Path("measurements").mkdir(exist_ok=True)
++    t.manual_seed(2026)
++    init()
++    with t.inference_mode(), open("measurements/stages.csv", "w") as fp:
++        writer = csv.DictWriter(
++            fp,
++            fieldnames=["kind", "m", "mode", "qkv_us", "o_us", "attention_us", "p2p_us", "ffn_us"],
++        )
++        writer.writeheader()
++        for kind in ("moe", "dense"):
++            for row in stages(kind):
++                writer.writerow(row)
+diff --git a/summarize_sm80.py b/summarize_sm80.py
+new file mode 100644
+index 0000000..85dbfd3
+--- /dev/null
++++ b/summarize_sm80.py
+@@ -0,0 +1,156 @@
++"""Recompute metrics and verify the per-step tokens stored with each trial."""
++
++import argparse
++import csv
++import gzip
++import json
++import math
++from pathlib import Path
++from statistics import median
++
++DATA = Path("measurements")
++MODES = ("base", "qkv", "o", "both")
++SCHEDULES = ("A2F2", "A4F2")
++
++
++def read(f):
++    return json.load(gzip.open(f, "rt"))
++
++
++def export(rows, path):
++    with path.open("w", newline="") as fp:
++        w = csv.DictWriter(fp, fieldnames=list(rows[0]), lineterminator="\n")
++        w.writeheader()
++        w.writerows(rows)
++
++
++def compare(records, prior=None):
++    base = {}
++    for r in records:
++        name = r["schedule"]
++        kind = r["kind"]
++        B, L, S = (r[k] for k in ("batch", "length", "steps"))
++        assert r["layers"] == (48 if kind == "moe" else 64)
++        assert len(r["tokens"]) == S and all(len(step) == B for step in r["tokens"])
++        if r["mode"] == "base":
++            base[name] = r
++            if prior is not None and (B, L, S) == (128, 128, 24):
++                old = json.loads((prior / f"local-{kind}.json").read_text())
++                prev = next(row for row in old["rows"] if row["name"] == name + "-bf16")
++                assert r["tokens"] == prev["tokens"], (kind, name, "historical baseline")
++        same = [[a == b for a, b in zip(x, y)] for x, y in zip(r["tokens"], base[name]["tokens"])]
++        assert sum(map(sum, same)) == r["exact"] and sum(map(all, zip(*same))) == r["exact_seq"]
++        assert r["total"] == S * B
++        trials = r["timings"]
++        ms = [sum(z["step_ms"]) for z in trials]
++        assert all(len(z["step_ms"]) == S for z in trials)
++        assert math.isclose(B * S * 1000 / median(ms), r["tps"])
++        full = [z for z in trials if "e2e_ms" in z]
++        for z in full:
++            assert abs(z["prefill_ms"] + sum(z["step_ms"]) - z["e2e_ms"]) < 0.3
++
++        def med(key):
++            return median(z[key] for z in full)
++
++        p = med("prefill_ms")
++        e = med("e2e_ms")
++        ref = base[name]
++
++        def change(key, value):
++            b = median(z[key] for z in ref["timings"] if key in z)
++            return round(100 * (1 - value / b), 4)
++
++        yield dict(
++            kind=kind,
++            batch=B,
++            length=L,
++            steps=S,
++            schedule=name,
++            mode=r["mode"],
++            prefill_ms=round(p, 3),
++            prefill_saving_pct=change("prefill_ms", p),
++            decode_tps=round(r["tps"], 3),
++            decode_gain_pct=round(100 * (r["tps"] / ref["tps"] - 1), 4),
++            decode_step_ms=round(median(ms) / S, 4),
++            decode_min_tps=round(B * S * 1000 / max(ms), 2),
++            decode_max_tps=round(B * S * 1000 / min(ms), 2),
++            e2e_ms=round(e, 3),
++            e2e_min_ms=round(min(z["e2e_ms"] for z in full), 3),
++            e2e_max_ms=round(max(z["e2e_ms"] for z in full), 3),
++            e2e_prefill_ms=round(min(full, key=lambda v: abs(v["e2e_ms"] - e))["prefill_ms"], 3),
++            e2e_saving_pct=change("e2e_ms", e),
++            wall_ms=round(med("wall_ms"), 3),
++            complete_runs=len(full),
++            decode_runs=len(trials),
++            exact_tokens=r["exact"],
++            tokens=S * B,
++            exact_sequences=r["exact_seq"],
++        )
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--prior", type=Path)
++    ap.add_argument("--partial", action="store_true")
++    ap.add_argument("--dir", type=Path, default=DATA)
++    opts = ap.parse_args()
++    root = opts.dir
++    results = []
++    for f in sorted(root.glob("*.json.gz")):
++        records = read(f)
++        if not opts.partial:
++            assert [(r["mode"], r["schedule"]) for r in records] == [
++                (m, s) for m in MODES for s in SCHEDULES
++            ]
++        repeat = root / "repeat" / f.name
++        if repeat.exists():
++            follow = read(repeat)
++            if not opts.partial:
++                assert len(follow) == len(records)
++            for group in (records, follow):
++                list(compare(group, opts.prior))
++            for r in records:
++                match = [
++                    x for x in follow if (x["schedule"], x["mode"]) == (r["schedule"], r["mode"])
++                ]
++                if not match and opts.partial:
++                    continue
++                assert len(match) == 1 and match[0]["tokens"] == r["tokens"]
++                r["timings"] += match[0]["timings"]
++                r["tps"] = (
++                    r["batch"] * r["steps"] * 1000 / median(sum(z["step_ms"]) for z in r["timings"])
++                )
++        results.extend(compare(records, opts.prior))
++    export(results, root / "summary.csv")
++    for row in results:
++        if row["batch"] == 128 and row["length"] == 128:
++            print(
++                *(
++                    row[k]
++                    for k in (
++                        "kind",
++                        "schedule",
++                        "mode",
++                        "prefill_ms",
++                        "decode_tps",
++                        "decode_gain_pct",
++                        "e2e_ms",
++                        "e2e_saving_pct",
++                        "exact_tokens",
++                    )
++                )
++            )
++    tests = [r for r in results if r["mode"] != "base"]
++    print(
++        len(results),
++        "rows",
++        sum(r["exact_tokens"] for r in tests),
++        "of",
++        sum(r["tokens"] for r in tests),
++        "match",
++    )
++    assert all(r["exact_tokens"] == r["tokens"] for r in tests)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/trace_sm80.py b/trace_sm80.py
+new file mode 100644
+index 0000000..bd450b7
+--- /dev/null
++++ b/trace_sm80.py
+@@ -0,0 +1,42 @@
++"""Trace one full decode step per schedule, separated by NVTX ranges."""
++
++import sys
++from engine import init, clear, capture, split, sync, clone
++from rolling import State
++from model import t, load, prefill, tokens, D
++from fusion import Fusion
++
++
++@t.inference_mode()
++def trace(kind):
++    init()
++    c, A, F, h = load(kind)
++    ids = tokens(kind, 128, 128)
++    cache = t.zeros(c.n, 2, 128, 160, c.k, device=0, dtype=D)
++    prompt, _ = prefill(ids, A, F, h, c)
++    cache[:, :, :, :128].copy_(prompt)
++    F1 = clone(F, 1)
++    del prompt, F
++    clear()
++    runs = []
++    for m in (2, 4):
++        for mode in ("base", "both"):
++            op = None if mode == "base" else Fusion(c, 128 // m, mode)
++            state = State(ids, 128 // m, 160, 8)
++            fn, stream, _, _ = split(ids, A, F1, h, cache, c, m, m // 2, rolling=state, fusion=op)
++            graph = capture(fn, stream)
++            state.reset()
++            runs.append((f"A{m}F2-{mode}", graph, fn, state, stream))
++    sync()
++    t.cuda.cudart().cudaProfilerStart()
++    for name, graph, fn, state, st in runs:
++        with t.cuda.nvtx.range(name):
++            graph.replay()
++            sync()
++    t.cuda.cudart().cudaProfilerStop()
++    for i in (0, 2):
++        assert t.equal(runs[i][3].history[0], runs[i + 1][3].history[0])
++
++
++if __name__ == "__main__":
++    trace(sys.argv[1])
+diff --git a/trace_sm80.sh b/trace_sm80.sh
+new file mode 100755
+index 0000000..c21663b
+--- /dev/null
++++ b/trace_sm80.sh
+@@ -0,0 +1,12 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")"
++source env.sh
++mkdir -p measurements/profiles
++for kind in moe dense; do
++    file=measurements/profiles/$kind
++    nsys profile --sample=none --cpuctxsw=none --trace=cuda,nvtx --cuda-graph-trace=node \
++        --capture-range=cudaProfilerApi --capture-range-end=stop --force-overwrite=true \
++        -o "$file" python trace_sm80.py "$kind"
++    nsys export -t sqlite --force-overwrite=true -o "$file.sqlite" "$file.nsys-rep"
++done

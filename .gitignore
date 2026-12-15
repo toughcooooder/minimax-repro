@@ -13,3 +13,7 @@ models/
 *.pem
 *.key
 *.log
+*.so
+*.nsys-rep
+models
+measurements/profiles/*.sqlite
