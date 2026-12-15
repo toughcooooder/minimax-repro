@@ -1,0 +1,13 @@
+tag,name,matched,total
+decode-dense,agg,2992,3072
+decode-dense,local,2993,3072
+decode-dense,pipe,3072,3072
+decode-dense,serial,3072,3072
+decode-moe,agg,2925,3072
+decode-moe,local,2939,3072
+decode-moe,pipe,3072,3072
+decode-moe,serial,3072,3072
+partial-dense,partial,3072,3072
+partial-dense,pipe,3072,3072
+resource-dense,narrow,3004,3072
+resource-dense,pipe,3072,3072

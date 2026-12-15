@@ -1,0 +1,28 @@
+{
+  "dense": {
+    "source": "local-dense.json",
+    "sha256": "f7cc7755007b16b796da4a7e5062701c0620048c16c48cc7e60c7ec2a644c7e6",
+    "token_sha256": {
+      "DP2": "91fb30f2a90a5bd773cbdfefb1d01aeaa7e599cebf5150ba8f737f997acdd2e2",
+      "A2F2-bf16-serial": "91fb30f2a90a5bd773cbdfefb1d01aeaa7e599cebf5150ba8f737f997acdd2e2",
+      "A2F2-bf16": "91fb30f2a90a5bd773cbdfefb1d01aeaa7e599cebf5150ba8f737f997acdd2e2",
+      "A2F2-i8": "78f41a606f4f2d3d6fc4fa4ab5f7bbe6f84cd9d08275fa4ace0263c3ca0a96be",
+      "A1F1-bf16": "b3a90ff53b4d7c5ae321a9a94190934461aac42626ee7bb6a35c76ae941550ba",
+      "A4F4-bf16": "f7eb1cefa8bbebbf73c1e1eb6fd381432c5881a049bcd567b0b9753f81d7f3af",
+      "A4F2-bf16": "f7eb1cefa8bbebbf73c1e1eb6fd381432c5881a049bcd567b0b9753f81d7f3af"
+    }
+  },
+  "moe": {
+    "source": "local-moe.json",
+    "sha256": "408de968fd52eb421fdce38618ccc586c5bc0ce8829560714bfa348acefb9a93",
+    "token_sha256": {
+      "DP2": "4be820113031c099a602bd3d96bbdea7af5216f64fe8f4b9caa001f5a2996828",
+      "A2F2-bf16-serial": "4be820113031c099a602bd3d96bbdea7af5216f64fe8f4b9caa001f5a2996828",
+      "A2F2-bf16": "4be820113031c099a602bd3d96bbdea7af5216f64fe8f4b9caa001f5a2996828",
+      "A2F2-i8": "109576d2c7445733ebcb9e157d9f97066df071e3b40bffe40af33fe249aa5330",
+      "A1F1-bf16": "94c3453b2ba0b4150fe3053283630c2aed0fbb9119b439ad878b606d17ee2a1e",
+      "A4F4-bf16": "fce445fdcb705af3fe8b680c795e9e122252b7c03ce4862d68a6e2010f8b7414",
+      "A4F2-bf16": "fce445fdcb705af3fe8b680c795e9e122252b7c03ce4862d68a6e2010f8b7414"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+mode,model,B,L,layers,elements,mismatches
+results,Qwen3-30B-A3B,8,1024,48,805306368,0
+results,Qwen3-30B-A3B,8,512,48,402653184,0
+results,Qwen3-32B,8,1024,64,2684354560,0
+results,Qwen3-32B,8,512,64,1342177280,0
+holdout,Qwen3-30B-A3B,8,512,48,402653184,0
+holdout,Qwen3-30B-A3B,4,1024,48,402653184,0

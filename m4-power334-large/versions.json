@@ -1,0 +1,12 @@
+{
+  "python": "3.11.13",
+  "packages": {
+    "sglang": "0.4.9.post6",
+    "torch": "2.7.1",
+    "triton": "3.3.1",
+    "transformers": "4.54.0",
+    "nvidia-cublas-cu12": "12.6.4.1",
+    "nvidia-ml-py": "13.615.71",
+    "safetensors": "0.8.0"
+  }
+}
