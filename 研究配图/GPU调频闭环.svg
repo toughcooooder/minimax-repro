@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1030" viewBox="0 0 1500 1030" role="img" aria-labelledby="title desc">
+<title id="title">GPU 动态调频：从功率采样到时钟切换</title>
+<desc id="desc">当前负载决定系数 K，实测功率与基础预算经历史误差修正得到预算 B。根据动态电压频率表试算候选档功率，搜索结束后经平滑、限幅和仲裁形成请求，再按时钟与电压顺序切换，进入下一轮采样。</desc>
+<style>text{font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif} .v{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500}</style>
+<rect x="0" y="0" width="1500" height="1030" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<text x="55" y="62" text-anchor="start" font-size="39" font-weight="650" fill="#142E47">GPU 动态调频：从功率采样到时钟切换</text>
+<text x="1395" y="58" text-anchor="end" font-size="23" font-weight="500" fill="#475F74">GA100   /   功率管理闭环</text>
+<path d="M56 88H1450" stroke="#142E47" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="57" y="132" text-anchor="start" font-size="23" font-weight="700" fill="#2057A5">01</text>
+<text x="105" y="132" text-anchor="start" font-size="25" font-weight="600" fill="#142E47">负载估计与预算修正</text>
+<path d="M348 124H1376" stroke="#D9E3EC" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="58" y="166" width="435" height="121" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="275.5" y="222.5" text-anchor="middle" font-size="25" font-weight="600" fill="#142E47">当前运行状态</text>
+<text x="275.5" y="254.5" text-anchor="middle" font-size="21" font-weight="400" fill="#475F74">频率、电压、活动量、通道读数</text>
+<rect x="555" y="166" width="252" height="121" rx="12" fill="#E3F5F1" stroke="#51A99D" stroke-width="1.8"/>
+<text x="681.0" y="222.5" text-anchor="middle" font-size="27" font-weight="600" fill="#00756E">负载系数  K</text>
+<text x="681.0" y="254.5" text-anchor="middle" font-size="21" font-weight="400" fill="#00756E">按当前状态更新</text>
+<path d="M493 226L545 226" stroke="#00756E" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(554 226) rotate(0)" fill="#00756E"/>
+<rect x="854" y="156" width="237" height="63" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="972.5" y="196.0" text-anchor="middle" font-size="23" font-weight="600" fill="#142E47">通道实测量  M</text>
+<rect x="854" y="234" width="237" height="74" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="972.5" y="267.0" text-anchor="middle" font-size="23" font-weight="600" fill="#142E47">基础预算  L</text>
+<text x="972.5" y="299.0" text-anchor="middle" font-size="21" font-weight="400" fill="#475F74">合并各方限额并限幅</text>
+<rect x="1154" y="166" width="240" height="121" rx="12" fill="#E8F1FF" stroke="#7EA4D9" stroke-width="1.8"/>
+<text x="1274.0" y="222.5" text-anchor="middle" font-size="27" font-weight="600" fill="#2057A5">本轮预算  B</text>
+<text x="1274.0" y="254.5" text-anchor="middle" font-size="21" font-weight="400" fill="#2057A5">按历史误差修正</text>
+<path d="M1091 188L1144 188" stroke="#2057A5" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1153 188) rotate(0)" fill="#2057A5"/>
+<path d="M1091 268L1144 268" stroke="#2057A5" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1153 268) rotate(0)" fill="#2057A5"/>
+<rect x="33" y="336" width="1387" height="280" rx="19" fill="#F2F6FA" stroke="none" stroke-width="1.8"/>
+<text x="57" y="380" text-anchor="start" font-size="23" font-weight="700" fill="#2057A5">02</text>
+<text x="105" y="380" text-anchor="start" font-size="25" font-weight="600" fill="#142E47">候选频率搜索</text>
+<path d="M681 287L681 403" stroke="#00756E" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(681 412) rotate(90)" fill="#00756E"/>
+<path d="M1274 287L1274 403" stroke="#2057A5" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1274 412) rotate(90)" fill="#2057A5"/>
+<rect x="58" y="413" width="189" height="104" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="152.5" y="473.5" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">试探频率  f</text>
+<rect x="297" y="413" width="213" height="104" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="403.5" y="461.0" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">查 V/F 表</text>
+<text x="403.5" y="493.0" text-anchor="middle" font-size="21" font-weight="400" fill="#475F74">所需电压 Vreq</text>
+<rect x="560" y="413" width="242" height="104" rx="12" fill="#E3F5F1" stroke="#51A99D" stroke-width="1.8"/>
+<text x="681.0" y="461.0" text-anchor="middle" font-size="25" font-weight="600" fill="#00756E">估算候选功率</text>
+<text x="681.0" y="493.0" text-anchor="middle" font-size="21" font-weight="400" fill="#00756E">结合负载系数 K</text>
+<rect x="1154" y="413" width="240" height="104" rx="12" fill="#E8F1FF" stroke="#7EA4D9" stroke-width="1.8"/>
+<text x="1274.0" y="461.0" text-anchor="middle" font-size="24" font-weight="600" fill="#2057A5">比较功率与预算</text>
+<text x="1274.0" y="493.0" text-anchor="middle" font-size="21" font-weight="400" fill="#2057A5">判断搜索是否结束</text>
+<path d="M247 465L287 465" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(296 465) rotate(0)" fill="#526C81"/>
+<path d="M510 465L550 465" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(559 465) rotate(0)" fill="#526C81"/>
+<path d="M802 465L1144 465" stroke="#00756E" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1153 465) rotate(0)" fill="#00756E"/>
+<text x="966" y="449" text-anchor="middle" font-size="23" font-weight="600" fill="#00756E">预测功率</text>
+<text x="1032" y="449" text-anchor="middle" font-size="23" font-weight="600" fill="#00756E">P</text>
+<path d="M1026 427L1032 423L1038 427" stroke="#00756E" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M1195 517V555Q1195 571 1179 571H168Q152 571 152 555V527" stroke="#AD510F" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(152 518) rotate(-90)" fill="#AD510F"/>
+<rect x="489" y="548" width="367" height="47" rx="12" fill="#F2F6FA" stroke="none" stroke-width="1.8"/>
+<text x="672" y="579" text-anchor="middle" font-size="23" font-weight="600" fill="#AD510F">未结束：换一个频率档再试</text>
+<path d="M1310 517L1310 692" stroke="#2057A5" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1310 701) rotate(90)" fill="#2057A5"/>
+<text x="1291" y="647" text-anchor="end" font-size="21" font-weight="500" fill="#2057A5">搜索结束</text>
+<text x="57" y="669" text-anchor="start" font-size="23" font-weight="700" fill="#2057A5">03</text>
+<text x="105" y="669" text-anchor="start" font-size="25" font-weight="600" fill="#142E47">频率上限与约束仲裁</text>
+<path d="M350 661H1154" stroke="#D9E3EC" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="1154" y="702" width="240" height="94" rx="12" fill="#E8F1FF" stroke="#7EA4D9" stroke-width="1.8"/>
+<text x="1274.0" y="757.5" text-anchor="middle" font-size="25" font-weight="600" fill="#2057A5">候选频率上限</text>
+<rect x="783" y="702" width="291" height="94" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="928.5" y="745.0" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">平滑与限幅</text>
+<text x="928.5" y="777.0" text-anchor="middle" font-size="21" font-weight="400" fill="#475F74">按升降频规则调整上限</text>
+<rect x="419" y="702" width="284" height="94" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="561.0" y="745.0" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">其他约束仲裁</text>
+<text x="561.0" y="777.0" text-anchor="middle" font-size="21" font-weight="400" fill="#475F74">合并各项频率限制</text>
+<rect x="58" y="702" width="281" height="94" rx="12" fill="#142E47" stroke="#142E47" stroke-width="1.8"/>
+<text x="198.5" y="757.5" text-anchor="middle" font-size="25" font-weight="600" fill="#FFFFFF">生成调频请求</text>
+<path d="M1154 749L1084 749" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1075 749) rotate(180)" fill="#526C81"/>
+<path d="M783 749L713 749" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(704 749) rotate(180)" fill="#526C81"/>
+<path d="M419 749L349 749" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(340 749) rotate(180)" fill="#526C81"/>
+<path d="M296 796L296 880" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(296 889) rotate(90)" fill="#526C81"/>
+<text x="57" y="854" text-anchor="start" font-size="23" font-weight="700" fill="#2057A5">04</text>
+<text x="105" y="854" text-anchor="start" font-size="25" font-weight="600" fill="#142E47">电压与时钟切换</text>
+<path d="M332 846H1394" stroke="#D9E3EC" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="58" y="890" width="281" height="101" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="198.5" y="936.5" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">确定目标工作点</text>
+<text x="198.5" y="968.5" text-anchor="middle" font-size="21" font-weight="400" fill="#475F74">各时钟域频率、各轨电压</text>
+<rect x="396" y="890" width="166" height="101" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="479.0" y="949.0" text-anchor="middle" font-size="25" font-weight="600" fill="#142E47">校验</text>
+<rect x="619" y="890" width="230" height="101" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="734.0" y="949.0" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">前段时钟调整</text>
+<rect x="906" y="890" width="201" height="101" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="1006.5" y="949.0" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">调整电压</text>
+<rect x="1164" y="890" width="230" height="101" rx="12" fill="#FFFFFF" stroke="#B9CBD9" stroke-width="1.8"/>
+<text x="1279.0" y="949.0" text-anchor="middle" font-size="24" font-weight="600" fill="#142E47">后段时钟调整</text>
+<path d="M339 941L386 941" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(395 941) rotate(0)" fill="#526C81"/>
+<path d="M562 941L609 941" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(618 941) rotate(0)" fill="#526C81"/>
+<path d="M849 941L896 941" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(905 941) rotate(0)" fill="#526C81"/>
+<path d="M1107 941L1154 941" stroke="#526C81" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1163 941) rotate(0)" fill="#526C81"/>
+<path d="M1394 941H1429Q1451 941 1451 919V146Q1451 124 1429 124H1387" stroke="#2057A5" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<path d="M0 0 L-13 -6.3 L-13 6.3 Z" transform="translate(1376 124) rotate(180)" fill="#2057A5"/>
+<g transform="translate(1451 546) rotate(-90)">
+<rect x="-84" y="-20" width="168" height="40" rx="12" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" font-weight="600" fill="#2057A5">下一轮采样</text>
+</g>
+</svg>
